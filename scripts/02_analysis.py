@@ -190,11 +190,19 @@ def service_area(G, sumber: list, ambang: int):
 # 4. Overlay
 # ---------------------------------------------------------------------------
 def overlay(gdf_a: gpd.GeoDataFrame, gdf_b: gpd.GeoDataFrame, how: str):
-    """Pembungkus geopandas.overlay supaya hasil kosong tidak membuat crash."""
+    """Pembungkus geopandas.overlay supaya hasil kosong tidak membuat crash.
+
+    Setelah overlay, kolom `luas_m2` dihitung ulang dari geometri hasil.
+    Tanpa ini, layer blindspot akan membawa luas permukiman utuh dari input
+    (mis. 2.061,92 ha) padahal geometrinya hanya sebagian — sangat menyesatkan
+    saat dibuka di QGIS atau dipakai skrip lain.
+    """
     try:
         hasil = gpd.overlay(gdf_a, gdf_b, how=how, keep_geom_type=True)
     except Exception:  # noqa: BLE001 - overlay bisa gagal bila hasil kosong
         return gpd.GeoDataFrame({"luas_m2": []}, geometry=[], crs=config.CRS_METRIC)
+    if "luas_m2" in hasil.columns:
+        hasil["luas_m2"] = hasil.geometry.area.round(1)
     return hasil
 
 
