@@ -1,0 +1,13 @@
+analisis,ambang_m,luas_ha,persen_permukiman
+buffer,400,2931.31,
+terlayani_garis,400,1117.96,54.2
+blindspot_garis,400,943.96,45.8
+service_area,400,1451.19,
+terlayani_jalan,400,548.41,26.6
+blindspot_jalan,400,1513.51,73.4
+buffer,800,5009.61,
+terlayani_garis,800,1725.53,83.7
+blindspot_garis,800,336.38,16.3
+service_area,800,2662.77,
+terlayani_jalan,800,1177.34,57.1
+blindspot_jalan,800,884.58,42.9
