@@ -4,17 +4,28 @@ Skrip bantu 01b - Mencari KANDIDAT area permukiman yang belum terpetakan.
 Kenapa ada skrip ini?
 Tag `landuse=residential` di OSM belum menutupi semua kampung. Untuk memilih
 area digitasi manual dengan alasan yang bisa dipertanggungjawabkan, skrip ini
-mencari gumpalan RUMAH (bangunan kecil bertipe hunian) yang tidak berada di
-dalam poligon permukiman. Hasilnya hanya PENUNJUK: batas permukiman tetap
+mencari gumpalan bangunan padat yang belum masuk poligon permukiman (OSM
+maupun hasil digitasi). Hasilnya hanya PENUNJUK: batas permukiman tetap
 didigitasi manual di QGIS memakai citra satelit.
+
+Yang dipotong dari kandidat (supaya tidak menimpa area lain):
+  - poligon kampus (ITS, UNAIR, PENS, ...)
+  - area bukan permukiman: tambak/sawah, kawasan industri, kuburan, air,
+    rel, bandara, stadion (lihat MASK_TAGS)
+  - poligon permukiman yang sudah ada: OSM + `permukiman_digitasi`
+  - luar batas kelurahan wilayah studi
+
+Yang TIDAK dipotong (sesuai keputusan mahasiswa): mal/kompleks komersial yang
+menempel pada permukiman, karena kawasan terbangun campuran dianggap bagian
+permukiman. Keterbatasannya dicatat di laporan.
 
 Skrip ini TIDAK menyentuh layers.gpkg. Output (file bantu):
    01_Data/Processed_Data/kandidat_permukiman.geojson  (EPSG:4326, buka di QGIS)
    01_Data/Processed_Data/kandidat_permukiman.csv      (daftar prioritas)
 
 Jalankan dari root repo:
-    .\\.venv\\Scripts\\python.exe scripts/01b_kandidat_permukiman.py
-    .\\.venv\\Scripts\\python.exe scripts/01b_kandidat_permukiman.py --refresh
+    .\\.venv\\\\Scripts\\\\python.exe scripts/01b_kandidat_permukiman.py
+    .\\.venv\\\\Scripts\\\\python.exe scripts/01b_kandidat_permukiman.py --refresh
 """
 
 from __future__ import annotations
@@ -41,27 +52,36 @@ ox.settings.requests_timeout = 180
 # ---------------------------------------------------------------------------
 # Ambang (bisa diubah; jelaskan angkanya saat sidang)
 # ---------------------------------------------------------------------------
-UKURAN_SEL_M = 100.0            # grid analisis kepadatan rumah
-MIN_RUMAH_PER_SEL = 10          # sel dengan < 10 rumah bukan kandidat (jarang)
-MAKS_TERTUTUP_SEL = 0.20        # sel yang >= 20% luasnya sudah berupa poligon permukiman dilewati
+UKURAN_SEL_M = 100.0            # grid analisis kepadatan bangunan
+MIN_BANGUNAN_PER_SEL = 10       # sel dengan < 10 bangunan bukan kandidat (jarang)
+MAKS_TERTUTUP_SEL = 0.20        # sel yang >= 20% luasnya sudah terpetakan dilewati
 BUFFER_GABUNG_M = 20.0          # sel bertetangga (< 40 m) digabung
-MIN_RUMAH_KANDIDAT = 25         # satu unit kerja harus memuat >= 25 rumah
+MIN_BANGUNAN_KANDIDAT = 25      # satu unit kerja harus memuat >= 25 bangunan
 MIN_LUAS_KANDIDAT_M2 = 3000.0   # minimal 0,3 hektar
-MAKS_LUAS_KANDIDAT_M2 = 80_000  # maksimal 8 hektar per unit kerja (biar mudah didigitasi)
+MAKS_LUAS_KANDIDAT_M2 = 80_000  # maksimal 8 hektar per unit kerja
+MAKS_LUAS_TAPAK_M2 = 500.0      # tapak > 500 m2 tidak dipakai menghitung kepadatan
 
-# Bangunan yang jelas bukan rumah tinggal. Dasar penyaringan: nilai tag
-# `building=*` di OSM. `building=yes` dan tag hunian tetap dipakai, lalu
-# disaring lagi dengan luas tapak (rumah biasanya < 500 m2).
+# Bangunan yang jelas bukan bagian kawasan hunian. Perhatikan: ruko, toko,
+# masjid, sekolah, rumah sakit TIDAK dibuang, karena di kampung kota semuanya
+# menempel dan menjadi bagian permukiman.
 TAG_BUKAN_HUNIAN = {
-    "commercial", "industrial", "retail", "warehouse", "garage", "garages",
-    "school", "university", "college", "hospital", "office", "hotel",
-    "church", "mosque", "temple", "stadium", "hangar", "shed", "barn",
-    "farm_auxiliary", "service", "kiosk", "supermarket", "train_station",
-    "transportation", "parking", "construction", "ruins", "sports_hall",
-    "civic", "government", "public", "power", "water_tower", "bridge",
-    "factory", "manufacture", "warehouse_shop", "boathouse",
+    "industrial", "warehouse", "factory", "manufacture", "hangar", "shed",
+    "garage", "garages", "service", "utility", "storage_tank", "silo", "barn",
+    "farm_auxiliary", "ruins", "construction", "transformer_tower",
+    "water_tower", "power", "bridge",
 }
-MAKS_LUAS_TAPAK_RUMAH_M2 = 500.0  # tapak > 500 m2 dianggap bukan rumah (gedung/hall)
+
+# Area luas yang jelas bukan permukiman (dipotong dari poligon kandidat).
+MASK_TAGS = {
+    "landuse": [
+        "farmland", "aquaculture", "forest", "meadow", "cemetery", "quarry",
+        "landfill", "military", "industrial", "port",
+    ],
+    "natural": ["water", "wetland", "beach", "sand"],
+    "leisure": ["stadium", "sports_centre", "golf_course"],
+    "aeroway": True,
+    "railway": ["rail"],
+}
 
 OK = "[OK]"
 INFO = "[INFO]"
@@ -100,7 +120,6 @@ def unduh_bangunan(area_4326, refresh: bool) -> gpd.GeoDataFrame:
         if "luas_tapak_m2" in baca.columns:
             print(f"     {OK} pakai ulang {path.name} ({len(baca)} bangunan; --refresh untuk unduh ulang)")
             return baca
-        print(f"     {INFO} {path.name} versi lama tanpa kolom luas tapak -> unduh ulang.")
 
     print("     mengunduh bangunan (building=*) dari Overpass, bisa 1-5 menit ...")
     mulai = time.time()
@@ -127,6 +146,29 @@ def unduh_bangunan(area_4326, refresh: bool) -> gpd.GeoDataFrame:
     return gpd.read_file(path)
 
 
+def unduh_mask(area_4326, refresh: bool) -> gpd.GeoDataFrame:
+    """Poligon area bukan permukiman (tambak, sawah, industri, air, dst.)."""
+    path = config.RAW_OSM_MASK
+    if path.exists() and not refresh:
+        print(f"     {OK} pakai ulang {path.name} (--refresh untuk unduh ulang)")
+        return gpd.read_file(path)
+
+    print("     mengunduh mask non-permukiman dari Overpass ...")
+    try:
+        gdf = ox.features_from_polygon(area_4326, MASK_TAGS)
+    except Exception as exc:  # noqa: BLE001
+        raise SystemExit(f"{WARN} unduhan mask gagal: {exc}") from exc
+    poligon = gdf[gdf.geom_type.isin(["Polygon", "MultiPolygon"])]
+    hasil = gpd.GeoDataFrame(
+        {"osm_id": id_osm(poligon), "geometry": list(poligon.geometry)},
+        geometry="geometry",
+        crs=config.CRS_WEB,
+    ).reset_index(drop=True)
+    hasil.to_file(path, driver="GeoJSON")
+    print(f"     {OK} {path.name}: {len(hasil)} poligon")
+    return gpd.read_file(path)
+
+
 def cakupan_per_kelurahan(permukaan, kelurahan: gpd.GeoDataFrame) -> pd.Series:
     """Persen luas tiap kelurahan yang tertutup poligon permukiman."""
     if permukaan is None or permukaan.is_empty:
@@ -140,12 +182,30 @@ def cakupan_per_kelurahan(permukaan, kelurahan: gpd.GeoDataFrame) -> pd.Series:
     ).round(1)
 
 
+def pecah_unit(geom, maks_luas: float) -> list:
+    """Pecah poligon besar dengan grid 300 m supaya tiap unit mudah ditelusuri."""
+    if geom.area <= maks_luas:
+        return [geom]
+    potongan = []
+    bx0, by0, bx1, by1 = geom.bounds
+    x = bx0
+    while x < bx1:
+        y = by0
+        while y < by1:
+            bagian = geom.intersection(box(x, y, x + 300, y + 300))
+            if not bagian.is_empty and bagian.geom_type in ("Polygon", "MultiPolygon"):
+                potongan.append(bagian)
+            y += 300
+        x += 300
+    return potongan
+
+
 # ---------------------------------------------------------------------------
 # Program utama
 # ---------------------------------------------------------------------------
 def main() -> int:
     parser = argparse.ArgumentParser(description="Cari kandidat area digitasi permukiman")
-    parser.add_argument("--refresh", action="store_true", help="unduh ulang data bangunan")
+    parser.add_argument("--refresh", action="store_true", help="unduh ulang bangunan & mask")
     argumen = parser.parse_args()
 
     for folder in (config.DATA_RAW, config.DATA_PROCESSED, config.CACHE_DIR):
@@ -161,7 +221,20 @@ def main() -> int:
     kelurahan = gpd.read_file(config.LAYERS_GPKG, layer="kelurahan").to_crs(config.CRS_METRIC)
     area_studi = union_all(kelurahan.geometry)
     area_4326 = gpd.GeoSeries([area_studi], crs=config.CRS_METRIC).to_crs(config.CRS_WEB).iloc[0]
-    print(f"     {OK} permukiman {len(permukiman)} poligon, kampus {len(kampus)}, kelurahan {len(kelurahan)}")
+
+    # Hasil digitasi manual ikut dianggap "sudah terpetakan", supaya area yang
+    # sudah kamu kerjakan tidak muncul lagi sebagai kandidat.
+    try:
+        digitasi = gpd.read_file(config.LAYERS_GPKG, layer="permukiman_digitasi").to_crs(config.CRS_METRIC)
+        digitasi["geometry"] = digitasi.geometry.make_valid()
+        terpetakan = union_all(list(permukiman.geometry) + list(digitasi.geometry))
+        print(f"     {OK} permukiman {len(permukiman)} (OSM) + {len(digitasi)} (digitasi), "
+              f"kampus {len(kampus)}, kelurahan {len(kelurahan)}")
+    except Exception:
+        digitasi = None
+        terpetakan = union_all(permukiman.geometry)
+        print(f"     {OK} permukiman {len(permukiman)} poligon (belum ada 'permukiman_digitasi'), "
+              f"kampus {len(kampus)}, kelurahan {len(kelurahan)}")
 
     print("\n[2] Menyiapkan data bangunan ...")
     bangunan = unduh_bangunan(area_4326, argumen.refresh).to_crs(config.CRS_METRIC)
@@ -175,23 +248,24 @@ def main() -> int:
         ]
     setelah_kampus = len(bangunan)
 
-    # (b) buang bangunan bertipe jelas bukan hunian
+    # (b) buang bangunan bertipe jelas bukan kawasan hunian
     tag = bangunan["bangunan"].astype(str).str.lower().str.strip()
     bangunan = bangunan[~tag.isin(TAG_BUKAN_HUNIAN)]
     setelah_tag = len(bangunan)
 
-    # (c) buang gedung besar: rumah di Indonesia hampir selalu < 500 m2
+    # (c) gedung sangat besar tidak dipakai menghitung kepadatan (tapi areanya
+    #     tidak dilubangi dari poligon kandidat)
     bangunan = bangunan[
-        (bangunan["luas_tapak_m2"] > 5) & (bangunan["luas_tapak_m2"] <= MAKS_LUAS_TAPAK_RUMAH_M2)
+        (bangunan["luas_tapak_m2"] > 5) & (bangunan["luas_tapak_m2"] <= MAKS_LUAS_TAPAK_M2)
     ].reset_index(drop=True)
     print(
-        f"     {OK} {len(bangunan)} bangunan mirip rumah dipakai "
+        f"     {OK} {len(bangunan)} bangunan dipakai "
         f"(dibuang: {jumlah_awal - setelah_kampus} di kampus, "
         f"{setelah_kampus - setelah_tag} non-hunian, "
-        f"{setelah_tag - len(bangunan)} gedung > {MAKS_LUAS_TAPAK_RUMAH_M2:.0f} m2)"
+        f"{setelah_tag - len(bangunan)} gedung > {MAKS_LUAS_TAPAK_M2:.0f} m2)"
     )
     if len(bangunan) < 100:
-        raise SystemExit(f"{WARN} bangunan mirip rumah terlalu sedikit ({len(bangunan)}); periksa data.")
+        raise SystemExit(f"{WARN} bangunan terlalu sedikit ({len(bangunan)}); periksa data.")
 
     print("\n[3] Menghitung kepadatan per sel ...")
     minx, miny, maxx, maxy = area_studi.bounds
@@ -203,10 +277,9 @@ def main() -> int:
         .rename("jumlah_bangunan")
         .reset_index()
     )
-    tabel_sel = tabel_sel[tabel_sel["jumlah_bangunan"] >= MIN_RUMAH_PER_SEL]
-    print(f"     {OK} {len(tabel_sel)} sel dengan >= {MIN_RUMAH_PER_SEL} rumah")
+    tabel_sel = tabel_sel[tabel_sel["jumlah_bangunan"] >= MIN_BANGUNAN_PER_SEL]
+    print(f"     {OK} {len(tabel_sel)} sel dengan >= {MIN_BANGUNAN_PER_SEL} bangunan")
 
-    permukaan_permukiman = union_all(permukiman.geometry)
     sel_kandidat, jumlah_terbuang = [], 0
     for _, sel in tabel_sel.iterrows():
         kotak = box(
@@ -215,7 +288,7 @@ def main() -> int:
             minx + (sel["kolom"] + 1) * UKURAN_SEL_M,
             miny + (sel["baris"] + 1) * UKURAN_SEL_M,
         )
-        tertutup = kotak.intersection(permukaan_permukiman).area / kotak.area
+        tertutup = kotak.intersection(terpetakan).area / kotak.area
         if tertutup < MAKS_TERTUTUP_SEL:
             sel_kandidat.append(kotak)
         else:
@@ -223,60 +296,51 @@ def main() -> int:
     print(f"     {OK} {len(sel_kandidat)} sel kandidat (dilewati {jumlah_terbuang} sel yang sudah terpetakan)")
 
     if not sel_kandidat:
-        print(f"     {WARN} tidak ada sel kandidat. Kemungkinan cakupan OSM sudah baik.")
+        print(f"     {WARN} tidak ada sel kandidat. Kemungkinan cakupan permukiman sudah baik.")
         return 0
 
-    print("\n[4] Menggabungkan sel bertetangga menjadi unit kerja ...")
+    print("\n[4] Memotong area yang bukan permukiman ...")
+    mask = unduh_mask(area_4326, argumen.refresh).to_crs(config.CRS_METRIC)
+    luas_mask = union_all(mask.geometry) if len(mask) else None
     gabungan = union_all([k.buffer(BUFFER_GABUNG_M) for k in sel_kandidat])
+    if len(kampus):
+        gabungan = gabungan.difference(union_all(kampus.geometry))
+    if luas_mask is not None:
+        gabungan = gabungan.difference(luas_mask)
+    gabungan = gabungan.difference(terpetakan)
+    gabungan = gabungan.intersection(area_studi)
     unit = gpd.GeoDataFrame(geometry=[gabungan], crs=config.CRS_METRIC).explode(index_parts=False)
-    unit = unit[unit.geom_type.isin(["Polygon", "MultiPolygon"])].copy()
+    unit = unit[unit.geom_type.isin(["Polygon", "MultiPolygon"])]
+    print(f"     {OK} mask non-permukiman: {len(mask)} poligon; "
+          f"{len(unit)} bagian setelah dipotong kampus/mask/permukiman")
 
-    # Blob besar dipecah dengan grid 300 m supaya tiap unit kerja mudah
-    # ditelusuri di QGIS (maksimal ~8 hektar).
+    print("\n[5] Menggabungkan sel bertetangga menjadi unit kerja ...")
     potongan = []
     for geom in unit.geometry:
-        if geom.area <= MAKS_LUAS_KANDIDAT_M2:
-            potongan.append(geom)
-            continue
-        bx0, by0, bx1, by1 = geom.bounds
-        x = bx0
-        while x < bx1:
-            y = by0
-            while y < by1:
-                bagian = geom.intersection(box(x, y, x + 300, y + 300))
-                if not bagian.is_empty and bagian.area >= MIN_LUAS_KANDIDAT_M2:
-                    potongan.append(bagian)
-                y += 300
-            x += 300
-    potongan = [g for g in potongan if g.geom_type in ("Polygon", "MultiPolygon")]
-    print(f"     {OK} {len(potongan)} unit kerja setelah dipecah (maks {MAKS_LUAS_KANDIDAT_M2/10000:.0f} ha)")
+        potongan.extend(pecah_unit(geom, MAKS_LUAS_KANDIDAT_M2))
+    print(f"     {OK} {len(potongan)} unit kerja (maks {MAKS_LUAS_KANDIDAT_M2/10000:.0f} ha)")
 
-    pohon_rumah = STRtree(list(bangunan.geometry))
+    pohon_bangunan = STRtree(list(bangunan.geometry))
     baris = []
     for geom in potongan:
-        n_rumah = len(pohon_rumah.query(geom, predicate="intersects"))
-        if n_rumah >= MIN_RUMAH_KANDIDAT:
-            baris.append({"geometry": geom, "jumlah_bangunan": n_rumah, "luas_m2": round(geom.area, 1)})
+        n_bangunan = len(pohon_bangunan.query(geom, predicate="intersects"))
+        if n_bangunan >= MIN_BANGUNAN_KANDIDAT:
+            baris.append({"geometry": geom, "jumlah_bangunan": n_bangunan, "luas_m2": round(geom.area, 1)})
     if not baris:
-        print(f"     {WARN} semua kandidat di bawah ambang minimum.")
+        print(f"     {WARN} semua unit di bawah ambang minimum.")
         return 0
 
     kandidat = gpd.GeoDataFrame(baris, geometry="geometry", crs=config.CRS_METRIC)
     kandidat = kandidat.sort_values(["jumlah_bangunan", "luas_m2"], ascending=False).reset_index(drop=True)
     kandidat["kandidat_id"] = range(1, len(kandidat) + 1)
 
-    print("\n[5] Melengkapi atribut dan menyimpan ...")
+    print("\n[6] Melengkapi atribut dan menyimpan ...")
     kandidat["persen_sudah_terpetakan"] = (
-        100 * kandidat.geometry.intersection(permukaan_permukiman).area / kandidat.geometry.area
+        100 * kandidat.geometry.intersection(terpetakan).area / kandidat.geometry.area
     ).round(1)
-    # Nama kelurahan diambil dari luas irisan terbesar, bukan dari titik wakil:
-    # titik wakil bisa jatuh di luar batas (mis. di tepi pantai) sehingga unit
-    # yang jelas berada di dalam wilayah malah dilabeli "di luar kelurahan".
     nama_kelurahan = []
     for geom in kandidat.geometry:
-        luas_irisan = [
-            (k["kelurahan"], geom.intersection(k.geometry).area) for _, k in kelurahan.iterrows()
-        ]
+        luas_irisan = [(k["kelurahan"], geom.intersection(k.geometry).area) for _, k in kelurahan.iterrows()]
         terbesar = max(luas_irisan, key=lambda pasangan: pasangan[1])
         nama_kelurahan.append(terbesar[0] if terbesar[1] > 0 else "di luar kelurahan")
     kandidat["kelurahan"] = nama_kelurahan
@@ -284,38 +348,43 @@ def main() -> int:
 
     keluaran = kandidat[["kandidat_id", "kelurahan", "jumlah_bangunan", "luas_m2", "luas_ha",
                          "persen_sudah_terpetakan", "geometry"]]
-    # GeoJSON disimpan EPSG:4326 (WGS 84) supaya langsung benar saat di-drag ke QGIS.
     keluaran.to_crs(config.CRS_WEB).to_file(config.KANDIDAT_PERMUKIMAN_GEOJSON, driver="GeoJSON")
     keluaran.drop(columns="geometry").to_csv(config.KANDIDAT_PERMUKIMAN_CSV, index=False, encoding="utf-8")
     print(f"     {OK} {config.KANDIDAT_PERMUKIMAN_GEOJSON.name}: {len(keluaran)} unit kerja (EPSG:4326)")
     print(f"     {OK} {config.KANDIDAT_PERMUKIMAN_CSV.name}: daftar prioritas")
 
-    print("\n[6] Cakupan permukiman sebelum vs sesudah digitasi ...")
-    sebelum = cakupan_per_kelurahan(permukaan_permukiman, kelurahan)
+    print("\n[7] Pemeriksaan: kandidat tidak boleh menimpa area lain ...")
+    u_kandidat = union_all(list(keluaran.geometry))
+    for label, lain in (("kampus", union_all(kampus.geometry) if len(kampus) else None),
+                        ("permukiman terpetakan", terpetakan)):
+        if lain is None:
+            continue
+        tumpang = u_kandidat.intersection(lain).area / 1e4
+        tanda = OK if tumpang < 0.5 else WARN
+        print(f"     {tanda} irisan dengan {label}: {tumpang:.1f} ha")
+
+    print("\n[8] Cakupan permukiman sebelum vs sesudah digitasi ...")
+    sebelum = cakupan_per_kelurahan(union_all(permukiman.geometry), kelurahan)
     luas_total = kelurahan.geometry.area.sum()
-    persen_sebelum = round(100 * permukaan_permukiman.area / luas_total, 1)
+    persen_sebelum = round(100 * union_all(permukiman.geometry).area / luas_total, 1)
     print(f"     cakupan OSM sekarang: {persen_sebelum}%")
-    try:
-        digitasi = gpd.read_file(config.LAYERS_GPKG, layer="permukiman_digitasi").to_crs(config.CRS_METRIC)
-        digitasi["geometry"] = digitasi.geometry.make_valid()
-        permukaan_baru = union_all(list(digitasi.geometry) + list(permukiman.geometry))
-        sesudah = cakupan_per_kelurahan(permukaan_baru, kelurahan)
-        persen_sesudah = round(100 * permukaan_baru.area / luas_total, 1)
+    if digitasi is not None:
+        sesudah = cakupan_per_kelurahan(terpetakan, kelurahan)
+        persen_sesudah = round(100 * terpetakan.area / luas_total, 1)
         print(f"     cakupan setelah + permukiman_digitasi ({len(digitasi)} poligon): {persen_sesudah}%")
         perubahan = (sesudah - sebelum).sort_values(ascending=False)
         print("     kenaikan cakupan per kelurahan (3 teratas):")
         for nama, delta in perubahan.head(3).items():
             print(f"       {nama}: +{delta:.1f} poin (menjadi {sesudah[nama]:.1f}%)")
-    except Exception:
+    else:
         print(f"     {INFO} layer 'permukiman_digitasi' belum ada -> belum ada digitasi untuk dihitung.")
-        print("        Setelah mendigitasi di QGIS, jalankan skrip ini lagi untuk melihat kenaikan cakupan.")
 
     print("\n=== RINGKASAN ===")
-    print(f"Bangunan mirip rumah     : {len(bangunan)}")
-    print(f"Sel kandidat             : {len(sel_kandidat)} (grid {UKURAN_SEL_M:.0f} m)")
-    print(f"Unit kerja digitasi      : {len(keluaran)} poligon, total {keluaran['luas_ha'].sum():,.2f} ha")
-    print(f"Cakupan permukiman OSM   : {persen_sebelum}% dari luas kelurahan")
-    print("\n10 unit kerja prioritas (rumah terbanyak):")
+    print(f"Bangunan dipakai        : {len(bangunan)}")
+    print(f"Sel kandidat            : {len(sel_kandidat)} (grid {UKURAN_SEL_M:.0f} m)")
+    print(f"Unit kerja digitasi     : {len(keluaran)} poligon, total {keluaran['luas_ha'].sum():,.2f} ha")
+    print(f"Cakupan permukiman OSM  : {persen_sebelum}% dari luas kelurahan")
+    print("\n10 unit kerja prioritas (bangunan terbanyak):")
     print(keluaran.head(10)[["kandidat_id", "kelurahan", "jumlah_bangunan", "luas_ha",
                              "persen_sudah_terpetakan"]].to_string(index=False))
     print(f"\n{OK} Buka {config.KANDIDAT_PERMUKIMAN_GEOJSON.name} di QGIS di atas citra satelit,")

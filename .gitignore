@@ -14,6 +14,9 @@ __pycache__/
 *.gpkg-wal
 *.gpkg-shm
 
+# --- Cadangan lokal (dibuat scripts/01c sebelum mengubah layers.gpkg) ---
+layers.bak.gpkg
+
 # --- Cache osmnx / data OSM mentah yang besar ---
 # osmnx menyimpan cache di luar repo (~/.cache/osmnx), tetapi jika diarahkan
 # ke dalam repo, folder di bawah ini yang harus diabaikan.

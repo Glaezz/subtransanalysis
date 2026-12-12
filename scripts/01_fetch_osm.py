@@ -810,9 +810,41 @@ def verifikasi(layers: dict[str, gpd.GeoDataFrame]) -> None:
 # ---------------------------------------------------------------------------
 # 7. Program utama
 # ---------------------------------------------------------------------------
+def cek_editan_manual() -> None:
+    """Berhenti bila layer `permukiman` sudah memuat hasil digitasi manual.
+
+    Skrip ini menulis ulang layer `permukiman` dari data OSM. Fitur yang dibuat
+    manual di QGIS (osm_id kosong) tidak berasal dari OSM, jadi akan HILANG bila
+    ditimpa. Lebih baik berhenti dan memberi instruksi daripada menghapus kerja
+    mahasiswa diam-diam.
+    """
+    if not config.LAYERS_GPKG.exists():
+        return
+    try:
+        lama = gpd.read_file(config.LAYERS_GPKG, layer="permukiman")
+    except Exception:  # layer belum ada / file belum punya layer itu
+        return
+    if "osm_id" not in lama.columns:
+        return
+    jumlah_manual = int(lama["osm_id"].fillna("").astype(str).str.strip().eq("").sum())
+    if jumlah_manual:
+        raise SystemExit(
+            f"{GAGAL} layer 'permukiman' memuat {jumlah_manual} fitur tanpa osm_id "
+            "(kemungkinan hasil digitasi manual).\n"
+            "        Fitur itu akan terhapus bila layer ditimpa. Pindahkan dulu:\n"
+            "          .\\.venv\\Scripts\\python.exe scripts/01c_pisahkan_digitasi.py\n"
+            "        Bila memang ingin menimpa (fitur manual HILANG): tambahkan --timpa"
+        )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Ambil & bersihkan data OSM (SPEC-01)")
     parser.add_argument("--refresh", action="store_true", help="unduh ulang data mentah dari OSM")
+    parser.add_argument(
+        "--timpa",
+        action="store_true",
+        help="izinkan menimpa layer 'permukiman' walau ada fitur digitasi manual di dalamnya",
+    )
     argumen = parser.parse_args()
 
     for folder in (
@@ -823,6 +855,10 @@ def main() -> int:
 
     print("=== SPEC-01: PENGAMBILAN & PEMBERSIHAN DATA OSM ===")
     print(f"Mode: {'UNDUH ULANG (--refresh)' if argumen.refresh else 'pakai data mentah yang ada bila tersedia'}")
+
+    # Pengaman: jangan sampai digitasi manual di layer 'permukiman' terhapus.
+    if not argumen.timpa:
+        cek_editan_manual()
 
     area_studi, area_margin = ambil_area_studi()
     area_studi_m = gpd.GeoSeries([area_studi], crs=4326).to_crs(config.CRS_METRIC).iloc[0]
