@@ -50,6 +50,17 @@ ANALYSIS_GPKG = DATA_PROCESSED / "analysis.gpkg"
 PENDUDUK_TEMPLATE_CSV = DATA_RAW / "penduduk_kelurahan_TEMPLATE.csv"
 PENDUDUK_CSV = DATA_RAW / "penduduk_kelurahan.csv"
 
+# Data mentah OSM (EPSG:4326, apa adanya hasil unduhan) - bukti sumber data.
+# Disimpan supaya skrip bisa dijalankan ulang tanpa mengunduh lagi (SPEC-01).
+RAW_OSM_HALTE = DATA_RAW / "osm_halte.geojson"
+RAW_OSM_KAMPUS = DATA_RAW / "osm_kampus.geojson"
+RAW_OSM_PERMUKIMAN = DATA_RAW / "osm_permukiman.geojson"
+RAW_OSM_KELURAHAN = DATA_RAW / "osm_kelurahan.geojson"
+RAW_OSM_JALAN = DATA_RAW / "osm_jalan_walk.geojson"
+
+# Cache unduhan osmnx (graf jalan kaki dsb.). Folder ini di-.gitignore.
+CACHE_DIR = ROOT / "cache"
+
 # ---------------------------------------------------------------------------
 # 3. Wilayah studi
 # ---------------------------------------------------------------------------
