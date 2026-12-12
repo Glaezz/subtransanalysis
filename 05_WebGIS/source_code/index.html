@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blindspot Halte Surabaya — Peta Interaktif</title>
+
+  <!-- Leaflet 1.9.4 (versi dipin, dari CDN resmi) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Peta mengisi seluruh layar; panel & kontrol melayang di atasnya -->
+  <div id="peta"></div>
+
+  <header id="judul">
+    <h1>Blindspot Halte Surabaya Timur</h1>
+    <p>Permukiman &amp; kampus di luar jangkauan jalan kaki 400 m / 800 m</p>
+  </header>
+
+  <!-- Kolom pencarian halte/kampus -->
+  <div id="pencarian">
+    <label for="input-cari" class="sr-only">Cari halte atau kampus</label>
+    <input id="input-cari" type="search" placeholder="Cari halte atau kampus…"
+           autocomplete="off" aria-autocomplete="list" aria-controls="saran">
+    <ul id="saran" role="listbox" hidden></ul>
+  </div>
+
+  <!-- Panel info + legenda -->
+  <aside id="panel" aria-label="Informasi dan legenda">
+    <button id="tombol-panel" type="button" aria-expanded="true">
+      Info &amp; legenda
+    </button>
+    <div id="isi-panel">
+      <h2>Ringkasan wilayah</h2>
+      <div id="angka-kunci">Memuat angka…</div>
+
+      <h2>Legenda</h2>
+      <ul id="legenda"></ul>
+
+      <p class="sumber">
+        Angka panel diambil dari <code>stat_ringkasan.csv</code> lewat
+        <code>data/ringkasan.json</code>. Data spasial:
+        © OpenStreetMap contributors (ODbL).
+      </p>
+    </div>
+  </aside>
+
+  <button id="tombol-kembali" type="button" title="Kembali ke wilayah studi">
+    ⌂ Kembali ke wilayah studi
+  </button>
+
+  <!-- Turf.js 7.1.0 (versi dipin) untuk hitung jarak garis lurus saat klik peta -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/@turf/turf@7.1.0/turf.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

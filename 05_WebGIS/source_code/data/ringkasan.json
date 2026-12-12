@@ -1,0 +1,79 @@
+{
+  "sumber": "04_Hasil_Analisis/Analisis_Lainnya/stat_ringkasan.csv",
+  "catatan": "Semua angka di panel info disalin dari file ini oleh skrip 04.",
+  "luas_permukiman_ha": 2061.92,
+  "baris": [
+    {
+      "analisis": "buffer",
+      "ambang_m": 400,
+      "luas_ha": 2931.31,
+      "persen_permukiman": null
+    },
+    {
+      "analisis": "terlayani_garis",
+      "ambang_m": 400,
+      "luas_ha": 1117.96,
+      "persen_permukiman": 54.2
+    },
+    {
+      "analisis": "blindspot_garis",
+      "ambang_m": 400,
+      "luas_ha": 943.96,
+      "persen_permukiman": 45.8
+    },
+    {
+      "analisis": "service_area",
+      "ambang_m": 400,
+      "luas_ha": 1451.19,
+      "persen_permukiman": null
+    },
+    {
+      "analisis": "terlayani_jalan",
+      "ambang_m": 400,
+      "luas_ha": 548.41,
+      "persen_permukiman": 26.6
+    },
+    {
+      "analisis": "blindspot_jalan",
+      "ambang_m": 400,
+      "luas_ha": 1513.51,
+      "persen_permukiman": 73.4
+    },
+    {
+      "analisis": "buffer",
+      "ambang_m": 800,
+      "luas_ha": 5009.61,
+      "persen_permukiman": null
+    },
+    {
+      "analisis": "terlayani_garis",
+      "ambang_m": 800,
+      "luas_ha": 1725.53,
+      "persen_permukiman": 83.7
+    },
+    {
+      "analisis": "blindspot_garis",
+      "ambang_m": 800,
+      "luas_ha": 336.38,
+      "persen_permukiman": 16.3
+    },
+    {
+      "analisis": "service_area",
+      "ambang_m": 800,
+      "luas_ha": 2662.77,
+      "persen_permukiman": null
+    },
+    {
+      "analisis": "terlayani_jalan",
+      "ambang_m": 800,
+      "luas_ha": 1177.34,
+      "persen_permukiman": 57.1
+    },
+    {
+      "analisis": "blindspot_jalan",
+      "ambang_m": 800,
+      "luas_ha": 884.58,
+      "persen_permukiman": 42.9
+    }
+  ]
+}
