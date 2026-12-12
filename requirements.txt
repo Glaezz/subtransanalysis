@@ -1,0 +1,22 @@
+# Dependensi proyek UAS SIG (instal dengan: pip install -r requirements.txt)
+# Sengaja hanya memakai batas bawah (>=): pip akan memilih versi stabil terbaru.
+# Diuji pada Python 3.13 (Windows). Python minimum yang didukung: 3.11.
+
+# --- Pengolahan data spasial ---
+geopandas>=1.0
+shapely>=2.0
+pyogrio>=0.10          # mesin baca/tulis GeoPackage (menggantikan fiona)
+pandas>=2.2
+numpy>=1.26
+
+# --- Pengambilan data OSM & analisis jaringan ---
+osmnx>=2.0
+networkx>=3.2
+
+# --- Koneksi PostgreSQL + PostGIS ---
+sqlalchemy>=2.0
+geoalchemy2>=0.15
+psycopg2-binary>=2.9
+
+# --- Konfigurasi kredensial lokal ---
+python-dotenv>=1.0

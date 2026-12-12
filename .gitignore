@@ -1,0 +1,27 @@
+# --- Lingkungan Python ---
+.venv/
+__pycache__/
+*.pyc
+
+# --- Kredensial: JANGAN pernah commit .env (hanya .env.example yang di-commit) ---
+.env
+
+# --- QGIS: file backup otomatis ---
+*.qgz~
+*.qgs~
+
+# --- Cache osmnx / data OSM mentah yang besar ---
+# osmnx menyimpan cache di luar repo (~/.cache/osmnx), tetapi jika diarahkan
+# ke dalam repo, folder di bawah ini yang harus diabaikan.
+cache/
+*.osm
+*.pbf
+
+# --- Log & berkas OS ---
+*.log
+.DS_Store
+Thumbs.db
+
+# CATATAN: 01_Data/Raw_Data/*.geojson SENGAJA tetap dilacak git karena
+# berukuran kecil dan dibutuhkan sebagai bukti sumber data (lihat SPEC-01).
+# Jangan menambahkan pola "*.geojson" di file ini.
