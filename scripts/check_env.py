@@ -10,7 +10,8 @@ Yang dicetak:
 2. Versi paket utama (kalau belum terpasang, ditulis "BELUM TERPASANG", bukan crash).
 3. Apakah GDAL terbaca lewat pyogrio (GDAL dibutuhkan semua operasi spasial).
 4. Jika file .env ada: tes koneksi PostgreSQL dan cetak postgis_version().
-   Jika .env belum ada / password masih kosong: koneksi DB DILEWATI dengan pesan jelas.
+   Password kosong tetap dicoba (server "trust" seperti Laragon butuh ini).
+   Jika .env belum ada: koneksi DB DILEWATI dengan pesan jelas.
 
 Skrip ini hanya alat diagnostik: selalu berakhir dengan exit code 0 dan tidak
 pernah menampilkan traceback, supaya aman dijalankan kapan saja.
@@ -114,11 +115,15 @@ def cek_database() -> str:
     }
     password = os.getenv("PGPASSWORD", "").strip()
 
+    # Password kosong TETAP dicoba, tidak dilewati.
+    # Kenapa aman? Kita mengirim parameter "password" secara eksplisit (walau
+    # string kosong), sehingga libpq tidak membuka prompt interaktif yang bisa
+    # membuat skrip menggantung. Prompt hanya muncul kalau password tidak
+    # dikirim sama sekali. Ini dibutuhkan karena sebagian instalasi (mis.
+    # Laragon) memakai autentikasi "trust": tidak ada password sama sekali.
     if not password:
-        print(f"{SKIP} PGPASSWORD masih kosong di .env -> koneksi DB dilewati.")
-        print("        Sengaja tidak dicoba: psycopg2 akan menanyakan password")
-        print("        secara interaktif dan skrip akan menggantung.")
-        return "dilewati (PGPASSWORD kosong)"
+        print(f"{SKIP} PGPASSWORD kosong di .env -> mencoba koneksi tanpa password.")
+        print("        (Normal untuk server dengan autentikasi 'trust'.)")
 
     print(
         f"Menghubungi {parameter['user']}@{parameter['host']}:"
@@ -129,7 +134,13 @@ def cek_database() -> str:
     except Exception as exc:
         pesan = str(exc).strip().splitlines()[0] if str(exc).strip() else type(exc).__name__
         print(f"{FAIL} Koneksi gagal: {pesan}")
-        print("        Periksa: layanan PostgreSQL berjalan? database sudah dibuat? password benar?")
+        if "does not exist" in pesan and "database" in pesan:
+            print("        Database belum dibuat. Jalankan di psql/pgAdmin:")
+            print(f'        CREATE DATABASE {parameter["dbname"]};')
+        elif "authentication failed" in pesan:
+            print("        Password di .env salah. Isi PGPASSWORD dengan password user PostgreSQL.")
+        else:
+            print("        Periksa: layanan PostgreSQL berjalan? host/port benar?")
         return "gagal tersambung"
 
     try:
