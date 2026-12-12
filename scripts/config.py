@@ -57,6 +57,11 @@ RAW_OSM_KAMPUS = DATA_RAW / "osm_kampus.geojson"
 RAW_OSM_PERMUKIMAN = DATA_RAW / "osm_permukiman.geojson"
 RAW_OSM_KELURAHAN = DATA_RAW / "osm_kelurahan.geojson"
 RAW_OSM_JALAN = DATA_RAW / "osm_jalan_walk.geojson"
+RAW_OSM_BANGUNAN = DATA_RAW / "osm_bangunan.geojson"
+
+# Keluaran skrip bantu 01b (kandidat area digitasi permukiman) - bukan layer wajib.
+KANDIDAT_PERMUKIMAN_GEOJSON = DATA_PROCESSED / "kandidat_permukiman.geojson"
+KANDIDAT_PERMUKIMAN_CSV = DATA_PROCESSED / "kandidat_permukiman.csv"
 
 # Cache unduhan osmnx (graf jalan kaki dsb.). Folder ini di-.gitignore.
 CACHE_DIR = ROOT / "cache"

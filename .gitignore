@@ -10,6 +10,10 @@ __pycache__/
 *.qgz~
 *.qgs~
 
+# --- GeoPackage: berkas sementara saat file sedang dibuka QGIS ---
+*.gpkg-wal
+*.gpkg-shm
+
 # --- Cache osmnx / data OSM mentah yang besar ---
 # osmnx menyimpan cache di luar repo (~/.cache/osmnx), tetapi jika diarahkan
 # ke dalam repo, folder di bawah ini yang harus diabaikan.
