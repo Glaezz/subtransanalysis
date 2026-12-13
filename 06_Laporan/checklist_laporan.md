@@ -14,15 +14,15 @@ dikerjakan **manual oleh mahasiswa** sebelum PDF dikumpulkan.
 - [ ] Penomoran halaman ada; daftar isi, daftar tabel, daftar gambar.
 - [ ] **Minimal 5 referensi** nyata, sitasi konsisten (mis. APA 7).
 - [ ] Similarity Turnitin **maksimal 20 %**.
-- [ ] Bab I–V lengkap dan berurutan sesuai `draft_laporan.md`.
+- [ ] Bab I–V lengkap dan berurutan sesuai `draft_laporan_v2.md`.
 - [ ] Atribusi "© OpenStreetMap contributors (ODbL)" tercantum di laporan.
-- [ ] Sumber data penduduk BPS + tahun disebutkan (setelah data diisi).
+- [x] Sumber data penduduk dan luas wilayah BPS 2026 disebutkan.
 - [ ] Nama file dan folder sesuai format
       `[NIM]_[Nama_Mahasiswa]_TugasAkhir_SIG`.
 
 ## 2. Bagian yang wajib ditulis ulang (bukan copy-paste)
 
-Semua bagian bertanda `[ISI MANUAL]` di `draft_laporan.md`:
+Semua bagian yang perlu dibaca ulang dan disesuaikan dengan gayamu di `draft_laporan_v2.md`:
 
 - [ ] 1.1 Latar Belakang (3–5 paragraf, bahasa sendiri).
 - [ ] 1.2 Rumusan Masalah.
@@ -31,7 +31,7 @@ Semua bagian bertanda `[ISI MANUAL]` di `draft_laporan.md`:
 - [ ] 2.1 Gambaran Umum Studi Kasus.
 - [ ] 2.2 Teori Pendukung (pakai `[REF-n]`).
 - [ ] 2.3 Penelitian Terdahulu (minimal 2 penelitian nyata).
-- [ ] 4.3 Interpretasi (jawab pertanyaan pemandu).
+- [ ] 4.3 Interpretasi (periksa tafsir dan tanda `[PERIKSA]` di peta).
 - [ ] 4.4 Pembahasan (termasuk keterbatasan).
 - [ ] 5.1 Kesimpulan.
 - [ ] 5.2 Saran.
@@ -108,12 +108,12 @@ dan sumber data ("© OpenStreetMap contributors (ODbL)").
 - [ ] Periksa 22 poligon `permukiman_digitasi` di QGIS; rapikan bila perlu.
 - [ ] Buka `01_Data/Processed_Data/kandidat_permukiman.*`; digitasi area yang
       jelas permukiman dan belum tercakup (bukti metode + rubrik digitasi).
-- [ ] Unduh data penduduk per kelurahan dari BPS Kota Surabaya (sebutkan
-      tahun). Isi `01_Data/Raw_Data/penduduk_kelurahan.csv` sesuai template
-      `penduduk_kelurahan_TEMPLATE.csv`.
-- [ ] Nama kelurahan di CSV harus sama persis dengan 13 nama di
-      `stat_kelurahan.csv`; skrip akan berhenti bila ada yang tidak cocok.
-- [ ] Jalankan ulang `scripts/03_load_postgis.py`; pastikan view
+- [x] Data penduduk dan luas wilayah per kelurahan dari BPS Kota Surabaya 2026
+      sudah diisi di `01_Data/Raw_Data/penduduk_kelurahan.csv` (13 baris).
+      Rincian ada di `01_Data/Metadata/metadata_penduduk.md`.
+- [x] Nama kelurahan di CSV sudah sama persis dengan 13 nama di
+      `stat_kelurahan.csv`.
+- [x] `scripts/03_load_postgis.py` sudah dijalankan; view
       `v_kelurahan_penduduk` dibuat dan Query C berhasil.
 
 ## 9. Pemeriksaan akhir sebelum unggah

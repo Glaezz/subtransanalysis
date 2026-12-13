@@ -454,14 +454,15 @@ def main() -> int:
         ada_view = cur.fetchone() is not None
     if ada_view:
         for r in ambil(conn, f"""
-            SELECT v.kelurahan, v.jumlah_penduduk,
+            SELECT v.kelurahan, v.jumlah_penduduk, v.kepadatan_per_km2,
                    ROUND((100 - s.persen_terlayani_jalan_800)::numeric, 1)
             FROM {config.PG_SCHEMA}.v_kelurahan_penduduk v
             JOIN {config.PG_SCHEMA}.stat_kelurahan s USING (kelurahan_id)
             ORDER BY v.jumlah_penduduk DESC, (100 - s.persen_terlayani_jalan_800) DESC
             LIMIT 5
         """):
-            print(f"       - {r[0]}: {r[1]} jiwa, blindspot jalan 800 m {r[2]}%")
+            print(f"       - {r[0]}: {r[1]} jiwa, kepadatan {r[2]} jiwa/km2, "
+                  f"blindspot jalan 800 m {r[3]}%")
     else:
         print(f"     {WARN} view v_kelurahan_penduduk belum ada karena data penduduk kosong;")
         print("          Query C dilewati. Isi 01_Data/Raw_Data/penduduk_kelurahan.csv lalu jalankan ulang.")

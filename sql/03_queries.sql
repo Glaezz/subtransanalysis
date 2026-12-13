@@ -106,9 +106,10 @@ LIMIT 5;
 --   SPEC-02, hitung persen blindspot jalan kaki 800 m
 --   (= 100 - persen terlayani), lalu urutkan penduduk terbanyak.
 --
--- CATATAN: query ini hanya bisa dijalankan setelah penduduk_kelurahan diisi
--- dari BPS (lihat TC-7). Kalau view belum ada, psql akan memberi error
--- "relation v_kelurahan_penduduk does not exist" — itu tanda data belum siap.
+-- CATATAN: query ini memerlukan data penduduk. Data BPS 2026 sudah dimuat,
+-- sehingga view v_kelurahan_penduduk tersedia. Kalau view belum ada, psql akan
+-- memberi error "relation v_kelurahan_penduduk does not exist" - itu tanda data
+-- belum siap.
 SELECT
     v.kelurahan,
     v.jumlah_penduduk,

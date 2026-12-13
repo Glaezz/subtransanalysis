@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict O4GDmwrqsmPigbqzVlOQFZdGT8FJYf2rShm46URgP3rFgOu8HAx71NfmjYJnp8D
+\restrict yQsxJKDaEWmXsKUAVDPX4qgLXhpPJkqjNgFeb3V7PbdIwAmmSz76cqPvIfsi7CY
 
 -- Dumped from database version 18.2
 -- Dumped by pg_dump version 18.2
@@ -357,6 +357,26 @@ CREATE TABLE sig_uas.stat_kelurahan (
 --
 
 COMMENT ON TABLE sig_uas.stat_kelurahan IS 'Statistik luas permukiman terlayani/blindspot per kelurahan (hasil scripts/02_analysis.py).';
+
+
+--
+-- Name: v_kelurahan_penduduk; Type: VIEW; Schema: sig_uas; Owner: -
+--
+
+CREATE VIEW sig_uas.v_kelurahan_penduduk AS
+ SELECT k.kelurahan_id,
+    k.kelurahan,
+    p.jumlah_penduduk,
+    p.luas_km2,
+    p.tahun,
+    p.sumber,
+        CASE
+            WHEN (p.luas_km2 > (0)::numeric) THEN round(((p.jumlah_penduduk)::numeric / p.luas_km2))
+            ELSE NULL::numeric
+        END AS kepadatan_per_km2,
+    round(((public.st_area(k.geom) / (10000.0)::double precision))::numeric, 2) AS luas_ha
+   FROM (sig_uas.kelurahan k
+     LEFT JOIN sig_uas.penduduk_kelurahan p USING (kelurahan_id));
 
 
 --
@@ -723,6 +743,19 @@ COPY sig_uas.kelurahan (kelurahan_id, kelurahan, osm_id, luas_m2, geom) FROM std
 --
 
 COPY sig_uas.penduduk_kelurahan (kelurahan_id, jumlah_penduduk, luas_km2, tahun, sumber) FROM stdin;
+1	16242	2.78	2026	BPS Surabaya - Mulyorejo District in Figures 2026
+2	7581	0.89	2026	BPS Surabaya - Sukolilo District in Figures 2026
+3	14283	2.54	2026	BPS Surabaya - Mulyorejo District in Figures 2026
+4	15728	5.55	2026	BPS Surabaya - Mulyorejo District in Figures 2026
+5	7774	3.12	2026	BPS Surabaya - Mulyorejo District in Figures 2026
+6	21658	21.22	2026	BPS Surabaya - Sukolilo District in Figures 2026
+7	17225	1.77	2026	BPS Surabaya - Sukolilo District in Figures 2026
+8	16241	1.57	2026	BPS Surabaya - Mulyorejo District in Figures 2026
+9	19548	1.9	2026	BPS Surabaya - Sukolilo District in Figures 2026
+10	15686	1.62	2026	BPS Surabaya - Sukolilo District in Figures 2026
+11	17664	2.92	2026	BPS Surabaya - Mulyorejo District in Figures 2026
+12	15166	1.05	2026	BPS Surabaya - Sukolilo District in Figures 2026
+13	19080	1.72	2026	BPS Surabaya - Sukolilo District in Figures 2026
 \.
 
 
@@ -1104,5 +1137,5 @@ ALTER TABLE ONLY sig_uas.stat_kelurahan
 -- PostgreSQL database dump complete
 --
 
-\unrestrict O4GDmwrqsmPigbqzVlOQFZdGT8FJYf2rShm46URgP3rFgOu8HAx71NfmjYJnp8D
+\unrestrict yQsxJKDaEWmXsKUAVDPX4qgLXhpPJkqjNgFeb3V7PbdIwAmmSz76cqPvIfsi7CY
 

@@ -16,7 +16,7 @@ Tabel dibuat oleh `sql/01_schema.sql`, data dimuat oleh
 | Tabel | Kunci utama | Kolom penting | Isi |
 |---|---|---|---|
 | `kelurahan` | `kelurahan_id` | `kelurahan`, `osm_id`, `luas_m2`, `geom` | 13 kelurahan wilayah studi |
-| `penduduk_kelurahan` | `kelurahan_id` (FK) | `jumlah_penduduk`, `luas_km2`, `tahun`, `sumber` | **Kosong sampai CSV BPS diisi** |
+| `penduduk_kelurahan` | `kelurahan_id` (FK) | `jumlah_penduduk`, `luas_km2`, `tahun`, `sumber` | 13 baris (BPS Kota Surabaya, 2026) |
 | `halte` | `halte_id` | `nama`, `operator`, `dalam_wilayah`, `kelurahan_id` (FK), `geom` | 226 halte (termasuk margin 1000 m) |
 | `kampus` | `kampus_id` | `nama`, `amenity`, `geometri_asal`, `kelurahan_id` (FK), `geom` | 32 kampus |
 | `permukiman` | `permukiman_id` | `sumber` (`osm`/`digitasi`), `geom` | 135 poligon (113 OSM + 22 digitasi) |
@@ -187,9 +187,21 @@ LIMIT 5;
 **Penjelasan sederhana:** gabungkan tabel penduduk (attribute join) dengan
 statistik blindspot jalan kaki, lalu urutkan penduduk terbanyak.
 
-**Belum bisa dijalankan** sampai `01_Data/Raw_Data/penduduk_kelurahan.csv`
-diisi dari BPS. Setelah diisi, jalankan ulang
-`python scripts/03_load_postgis.py`; view akan dibuat otomatis.
+Data penduduk sudah diisi dari BPS Kota Surabaya (2026), sehingga view
+`v_kelurahan_penduduk` dan Query C dapat dijalankan. Hasil saat ini (dari
+`scripts/03_load_postgis.py`):
+
+| Kelurahan | Penduduk (jiwa) | Kepadatan (jiwa/km²) | Blindspot jalan 800 m (%) |
+|---|---:|---:|---:|
+| Keputih | 21.658 | 1.021 | 55,3 |
+| Medokan Semampir | 19.548 | 10.288 | 69,9 |
+| Semolowaru | 19.080 | 11.093 | 38,1 |
+| Mulyorejo | 17.664 | 6.049 | 22,8 |
+| Klampis Ngasem | 17.225 | 9.732 | 30,7 |
+
+Total penduduk 13 kelurahan = 203.876 jiwa; total luas BPS = 48,65 km²;
+kepadatan agregat = 4.191 jiwa/km². Rincian sumber dan pemeriksaan angka ada di
+`01_Data/Metadata/metadata_penduduk.md`.
 
 ## 5. Cara memulihkan database
 
@@ -215,9 +227,10 @@ kredensial.
 
 ## 6. Catatan penting
 
-1. **Data penduduk belum diisi.** Kolom `jumlah_penduduk`, `luas_km2`,
-   `tahun`, dan `sumber` harus diisi manual dari BPS. Skrip sengaja berhenti
-   bila nama kelurahan di CSV tidak cocok, daripada menebak.
+1. **Data penduduk sudah diisi.** Kolom `jumlah_penduduk`, `luas_km2`,
+   `tahun`, dan `sumber` berisi 13 baris dari BPS Kota Surabaya (2026).
+   Skrip sengaja berhenti bila nama kelurahan di CSV tidak cocok, daripada
+   menebak.
 2. **Tipe geometri** memakai `geometry(Geometry, 32749)` (bukan
    `MultiPolygon`) karena beberapa layer berisi campuran Polygon dan
    MultiPolygon. SRID tetap 32749 dan indeks GIST tetap bekerja.
