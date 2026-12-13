@@ -198,7 +198,7 @@ flowchart TD
     K --> L[("stat_ringkasan.csv<br/>stat_kelurahan.csv<br/>dokumentasi_analisis.md")]
 
     K --> M["03_load_postgis.py<br/>sql/01_schema.sql, 02_joins.sql, 03_queries.sql"]
-    M --> N[("PostGIS: schema sig_uas<br/>8 tabel + view + query")]
+    M --> N[("PostGIS: schema sig_uas<br/>10 tabel + view + query")]
     N --> O[("02_Geodatabase/sig_uas_dump.sql")]
 
     K --> P["04_export_web.py"]
@@ -207,6 +207,10 @@ flowchart TD
     Q --> R["index.html + app.js + style.css<br/>Leaflet + Turf.js"]
     R --> S[("GitHub Pages<br/>peta web online")]
 ```
+
+Gambar 3.2 versi siap cetak tersedia di
+`03_Layout_Peta/fig_3_2_alur.png` dan dibuat otomatis oleh
+`scripts/06_gambar_laporan.py`.
 
 Skrip bantu `01b_kandidat_permukiman.py` tidak wajib dijalankan; fungsinya
 hanya membuat daftar kandidat area yang belum didigitasi (bukti metode, bukan
@@ -483,20 +487,20 @@ final.
 | Tabel 2.1 | Perbandingan dengan penelitian terdahulu | pustaka                                        |
 | Tabel 4.4 | Penduduk dan persentase terlayani        | `penduduk_kelurahan.csv`, `stat_kelurahan.csv` |
 
-### B. Daftar gambar yang harus dibuat/di-screenshot (manual)
+### B. Daftar gambar yang sudah tersedia
 
-| No         | Isi gambar                                              | Cara membuat                                           | Nama file usulan              |
-| ---------- | ------------------------------------------------------- | ------------------------------------------------------ | ----------------------------- |
-| Gambar 3.1 | Peta lokasi penelitian (13 kelurahan + batas kecamatan) | QGIS layout                                            | `fig_3_1_lokasi.png`          |
-| Gambar 3.2 | Diagram alur kerja                                      | render Mermaid / gambar ulang                          | `fig_3_2_alur.png`            |
-| Gambar 4.1 | Peta buffer 400 m dan 800 m                             | QGIS, layer `buffer_400/800`                           | `fig_4_1_buffer.png`          |
-| Gambar 4.2 | Peta blindspot garis lurus 800 m                        | QGIS, layer `blindspot_garis_800`                      | `fig_4_2_blindspot_garis.png` |
-| Gambar 4.3 | Peta service area dan blindspot jalan kaki 800 m        | QGIS, layer `service_area_800` + `blindspot_jalan_800` | `fig_4_3_blindspot_jalan.png` |
-| Gambar 4.4 | Peta status kampus                                      | QGIS, layer `kampus_status`                            | `fig_4_4_kampus.png`          |
-| Gambar 4.5 | Screenshot peta web desktop                             | buka URL GitHub Pages, screenshot                      | `fig_4_5_web_desktop.png`     |
-| Gambar 4.6 | Screenshot peta web ponsel                              | buka URL di ponsel, screenshot                         | `fig_4_6_web_mobile.png`      |
-| Gambar 4.7 | Screenshot tabel PostGIS / query                        | pgAdmin atau QGIS DB Manager                           | `fig_4_7_postgis.png`         |
-| Gambar 4.8 | Screenshot layer hasil digitasi dibanding OSM           | QGIS                                                   | `fig_4_8_digitasi.png`        |
+| No         | Isi gambar                                       | Cara membuat                                      | Nama file usulan              |
+| ---------- | ------------------------------------------------ | ------------------------------------------------- | ----------------------------- |
+| Gambar 3.1 | Peta lokasi penelitian 13 kelurahan              | layout QGIS otomatis `scripts/05_layout_qgis.py`  | `fig_3_1_lokasi.png`          |
+| Gambar 3.2 | Diagram alur kerja                               | otomatis `scripts/06_gambar_laporan.py`           | `fig_3_2_alur.png`            |
+| Gambar 4.1 | Peta buffer 400 m dan 800 m                      | layout QGIS otomatis, layer `buffer_400/800`      | `fig_4_1_buffer.png`          |
+| Gambar 4.2 | Peta blindspot garis lurus 800 m                 | layout QGIS otomatis, layer `blindspot_garis_800` | `fig_4_2_blindspot_garis.png` |
+| Gambar 4.3 | Peta service area dan blindspot jalan kaki 800 m | layout QGIS otomatis                              | `fig_4_3_blindspot_jalan.png` |
+| Gambar 4.4 | Peta status kampus                               | layout QGIS otomatis, layer `kampus_status`       | `fig_4_4_kampus.png`          |
+| Gambar 4.5 | Screenshot peta web desktop                      | buka URL GitHub Pages, screenshot                 | `fig_4_5_web_desktop.png`     |
+| Gambar 4.6 | Screenshot peta web ponsel                       | buka URL di ponsel, screenshot                    | `fig_4_6_web_mobile.png`      |
+| Gambar 4.7 | Tabel dan Query C PostGIS                        | otomatis `scripts/06_gambar_laporan.py`           | `fig_4_7_postgis.png`         |
+| Gambar 4.8 | Peta layer hasil digitasi dibanding OSM          | layout QGIS otomatis                              | `fig_4_8_digitasi.png`        |
 
 Simpan gambar di `03_Layout_Peta/` (peta QGIS), `05_WebGIS/screenshot/`
 (screenshot web), atau folder lampiran laporan. Jangan menimpa file yang sudah
@@ -508,5 +512,6 @@ ada tanpa alasan.
 - `04_Hasil_Analisis/dokumentasi_analisis.md`
 - `01_Data/Metadata/metadata_*.md` dan `laporan_kualitas_data.md`
 - `05_WebGIS/README.md`
-- `07_Project_QGIS/QGIS_Project.qgz` (manual)
-- Layout peta PDF + PNG 300 DPI di `03_Layout_Peta/` (manual)
+- `07_Project_QGIS/QGIS_Project.qgz` (layout otomatis `AUTO_*`)
+- Layout peta PDF + PNG 300 DPI di `03_Layout_Peta/` (otomatis via
+  `scripts/05_layout_qgis.py`)

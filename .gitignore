@@ -9,6 +9,10 @@ __pycache__/
 # --- QGIS: file backup otomatis ---
 *.qgz~
 *.qgs~
+symbology-style.db
+
+# --- Cadangan gambar layout lama (disimpan lokal, tidak perlu di repo) ---
+03_Layout_Peta/backup_lama/
 
 # --- GeoPackage: berkas sementara saat file sedang dibuka QGIS ---
 *.gpkg-wal

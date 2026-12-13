@@ -68,29 +68,29 @@ sendiri, baru cocokkan angkanya. Jangan mengandalkan parafrase otomatis.
       `scripts/03_load_postgis.py`, lalu salin hasil Query C; jangan mengetik
       angka penduduk dari ingatan.
 
-## 5. Gambar dan peta yang harus dibuat (manual, QGIS)
+## 5. Gambar dan peta (sudah dibuat otomatis; cek visual)
 
-- [ ] `fig_3_1_lokasi.png` — peta lokasi 13 kelurahan.
-- [ ] `fig_3_2_alur.png` — diagram alur kerja (render Mermaid).
-- [ ] `fig_4_1_buffer.png` — buffer 400 m dan 800 m.
-- [ ] `fig_4_2_blindspot_garis.png` — blindspot garis lurus 800 m.
-- [ ] `fig_4_3_blindspot_jalan.png` — service area + blindspot jalan 800 m.
-- [ ] `fig_4_4_kampus.png` — status kampus (hijau/oranye/merah).
-- [ ] `fig_4_5_web_desktop.png` — screenshot peta web desktop.
-- [ ] `fig_4_6_web_mobile.png` — screenshot peta web ponsel.
-- [ ] `fig_4_7_postgis.png` — screenshot tabel/query PostGIS.
-- [ ] `fig_4_8_digitasi.png` — hasil digitasi dibanding OSM.
+- [x] `fig_3_1_lokasi.png` — peta lokasi 13 kelurahan.
+- [x] `fig_3_2_alur.png` — diagram alur kerja (otomatis).
+- [x] `fig_4_1_buffer.png` — buffer 400 m dan 800 m.
+- [x] `fig_4_2_blindspot_garis.png` — blindspot garis lurus 800 m.
+- [x] `fig_4_3_blindspot_jalan.png` — service area + blindspot jalan 800 m.
+- [x] `fig_4_4_kampus.png` — status kampus (hijau/oranye/merah).
+- [x] `fig_4_5_web_desktop.png` — screenshot peta web desktop.
+- [x] `fig_4_6_web_mobile.png` — screenshot peta web ponsel.
+- [x] `fig_4_7_postgis.png` — tabel dan Query C PostGIS (otomatis).
+- [x] `fig_4_8_digitasi.png` — hasil digitasi dibanding OSM.
 
 Setiap gambar wajib punya: judul, legenda, skala, panah utara (untuk peta),
 dan sumber data ("© OpenStreetMap contributors (ODbL)").
 
 ## 6. Layout peta (rubrik visualisasi)
 
-- [ ] Layout di QGIS: judul, legenda, skala batang, panah utara, sumber,
+- [x] Layout di QGIS: judul, legenda, skala batang, panah utara, sumber,
       inset/logo kampus (opsional).
-- [ ] Ekspor **PDF** dan **PNG minimal 300 DPI**.
-- [ ] Simpan proyek `.qgz` di `07_Project_QGIS/`.
-- [ ] File layout di `03_Layout_Peta/`.
+- [x] Ekspor **PDF** dan **PNG minimal 300 DPI**.
+- [x] Simpan proyek `.qgz` di `07_Project_QGIS/`.
+- [x] File layout di `03_Layout_Peta/`.
 
 ## 7. Web GIS (rubrik web)
 
