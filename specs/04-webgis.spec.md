@@ -1,58 +1,78 @@
----
-type: Spec
-id: SPEC-04
-title: Web GIS interaktif (Leaflet) dan ekspor data web
-status: draft
-depends_on: [SPEC-02]
-sources: [scripts/04_export_web.py, 05_WebGIS/source_code/index.html, 05_WebGIS/source_code/style.css, 05_WebGIS/source_code/app.js]
----
+# Spesifikasi Web GIS Interaktif dan Ekspor Data Web
 
 ## Tujuan
-Membuat peta web statis (tanpa backend) yang menampilkan layer dan hasil analisis blindspot, memenuhi seluruh fitur minimal rubrik, siap di-hosting di GitHub Pages.
+
+Membuat peta web statis tanpa backend yang menampilkan layer dan hasil analisis
+blindspot, memenuhi kebutuhan web map, dan siap dipublikasikan melalui GitHub
+Pages.
 
 ## Konteks
-Baca `AGENTS.md`. Tumpukan: HTML + CSS + JS murni, Leaflet 1.9.x, Turf.js; **tanpa npm/build**. Angka di peta harus berasal dari `stat_ringkasan.csv` (jangan diketik manual).
+
+Web map dibangun dengan HTML, CSS, dan JavaScript murni; Leaflet 1.9.x dan
+Turf.js dari CDN dengan versi dipin; tanpa npm atau proses build. Angka pada
+peta berasal dari `stat_ringkasan.csv` dan tidak ditulis ulang di dalam kode.
 
 ## Input
-`01_Data/Processed_Data/layers.gpkg`, `analysis.gpkg`, `04_Hasil_Analisis/Analisis_Lainnya/stat_ringkasan.csv`.
 
-## Output (path persis)
-- `scripts/04_export_web.py` → `05_WebGIS/source_code/data/*.geojson` (EPSG:4326, koordinat dibulatkan 6 desimal, geometri disederhanakan seperlunya, **tiap file < 2 MB**, hanya atribut yang dipakai popup)
-- `05_WebGIS/source_code/index.html`, `style.css`, `app.js`
-- `05_WebGIS/README.md`: deskripsi proyek, daftar layer & sumber, cara menjalankan lokal (`python -m http.server` di folder `source_code`), cara deploy ke GitHub Pages langkah demi langkah, atribusi (© OpenStreetMap contributors), tanda "URL web map: [ISI SETELAH DEPLOY]"
+`01_Data/Processed_Data/layers.gpkg`, `analysis.gpkg`, dan
+`04_Hasil_Analisis/Analisis_Lainnya/stat_ringkasan.csv`.
+
+## Luaran
+
+- `scripts/04_export_web.py` menghasilkan `05_WebGIS/source_code/data/*.geojson`
+  dalam EPSG:4326, koordinat dibulatkan 6 desimal, geometri disederhanakan
+  seperlunya, setiap file kurang dari 2 MB, dan hanya memuat atribut yang dipakai
+  popup.
+- `05_WebGIS/source_code/index.html`, `style.css`, dan `app.js`.
+- `05_WebGIS/README.md` memuat deskripsi proyek, daftar layer dan sumber, cara
+  menjalankan secara lokal, panduan deployment ke GitHub Pages, URL publik, dan
+  atribusi © OpenStreetMap contributors.
 
 ## Fitur wajib
+
 | Fitur | Rincian |
 |---|---|
-| Basemap | OSM standar + satu basemap terang (mis. Carto Positron) yang bisa dipilih, atribusi tampil |
-| Layer toggle (≥3; target 7) | halte, kampus (status berwarna), permukiman, buffer 400 m, buffer 800 m, blindspot (jalan kaki 800 m), service area; dikelompokkan di layer control |
-| Popup | Atribut tiap fitur dalam bahasa Indonesia (mis. halte: nama, operator, kelurahan; kampus: nama, jarak ke halte terdekat, status) |
-| Legenda | Mengikuti layer yang aktif; warna konsisten dengan peta; tidak hanya mengandalkan warna (gunakan label teks) |
-| Zoom & pan | Bawaan Leaflet; tombol "kembali ke wilayah studi" |
-| Search | Kolom pencarian nama halte/kampus dengan saran otomatis, `flyTo` + buka popup |
-| Panel info | Ringkasan angka kunci (dari `stat_ringkasan.csv` → JSON) |
-| Responsif | Layar 360 px: panel info bisa dilipat, kontrol tidak menutupi peta, popup terbaca |
+| Basemap | OSM standar dan satu basemap terang, misalnya Carto Positron; atribusi tampil |
+| Layer toggle | Minimal 3 layer, target 7: halte, kampus berstatus warna, permukiman, buffer 400 m, buffer 800 m, blindspot jalan kaki 800 m, dan service area; dikelompokkan pada layer control |
+| Popup | Atribut setiap fitur dalam bahasa Indonesia, misalnya halte: nama, operator, kelurahan; kampus: nama, jarak ke halte terdekat, status |
+| Legenda | Mengikuti layer aktif, warna konsisten, dan menggunakan label teks selain warna |
+| Zoom dan pan | Bawaan Leaflet, dengan tombol kembali ke wilayah studi |
+| Pencarian | Pencarian nama halte/kampus dengan saran otomatis, `flyTo`, dan pembukaan popup |
+| Panel informasi | Ringkasan angka kunci dari `stat_ringkasan.csv` melalui JSON |
+| Responsif | Pada lebar 360 px, panel informasi dapat dilipat, kontrol tidak menutupi peta, dan popup terbaca |
 
-## Fitur opsional (kerjakan HANYA jika semua TC wajib lulus)
-Klik peta → hitung halte terdekat dengan `turf.nearestPoint`, tampilkan jarak (m) dan status "Terlayani ≤400 m", "Terlayani 400–800 m", atau "Blindspot >800 m", gambar garis ke halte. Tulis jelas di UI bahwa jarak dihitung **garis lurus**.
+## Fitur opsional
 
-## Kriteria penerimaan
-- [TC-1] Halaman terbuka dari `python -m http.server` tanpa error di console browser.
-- [TC-2] ≥3 layer dapat di-toggle on/off dan legenda mengikuti.
-- [TC-3] Setiap fitur layer interaktif memiliki popup dengan atribut yang benar (uji sampel 3 fitur per layer dan tunjukkan).
-- [TC-4] Pencarian menemukan satu halte dan satu kampus yang ada di data (tunjukkan contoh).
-- [TC-5] Tidak ada dependensi selain Leaflet, Turf.js (dan plugin ringan opsional) dari CDN dengan versi dipin; tidak ada API key.
-- [TC-6] Tiap file GeoJSON < 2 MB; total muat awal wajar.
-- [TC-7] Layout tidak overflow horizontal pada lebar 360 px (periksa dengan emulasi perangkat atau tes otomatis sederhana).
-- [TC-8] Angka di panel info sama dengan `stat_ringkasan.csv`.
-- [TC-9] README memuat langkah deploy yang bisa diikuti pemula.
+Klik peta untuk menghitung halte terdekat dengan `turf.nearestPoint`,
+menampilkan jarak dalam meter dan status "Terlayani ≤400 m", "Terlayani
+400–800 m", atau "Blindspot >800 m", serta menggambar garis ke halte. Antarmuka
+menjelaskan bahwa jarak dihitung **garis lurus**. Fitur ini dikerjakan setelah
+seluruh kriteria wajib terpenuhi.
+
+## Kriteria verifikasi
+
+- Halaman terbuka melalui `python -m http.server` tanpa error pada console
+  browser.
+- Minimal 3 layer dapat dinyalakan dan dimatikan; legenda mengikuti layer aktif.
+- Setiap layer interaktif memiliki popup dengan atribut yang benar; minimal tiga
+  fitur per layer diuji.
+- Pencarian menemukan satu halte dan satu kampus yang ada pada data.
+- Tidak ada dependensi selain Leaflet dan Turf.js (serta plugin ringan opsional)
+  dari CDN dengan versi dipin; tidak ada API key.
+- Setiap file GeoJSON kurang dari 2 MB dan total muat awal wajar.
+- Layout tidak mengalami overflow horizontal pada lebar 360 px.
+- Angka pada panel informasi sama dengan `stat_ringkasan.csv`.
+- README memuat langkah deployment yang dapat diikuti.
 
 ## Di luar cakupan
-Hosting/deploy (mahasiswa mendorong ke GitHub), screenshot desktop dan mobile (manual), backend/API, framework (React/Vue), basemap berbayar atau yang memerlukan API key.
 
-## Berhenti dan tanya jika
-- Satu GeoJSON tidak bisa dibuat < 2 MB tanpa merusak makna data (usulkan: sederhanakan lebih agresif atau perkecil wilayah).
-- Ada kebutuhan library yang tidak tersedia dari CDN umum.
+Deployment dan tangkapan layar desktop/mobile, backend/API, framework React/Vue,
+serta basemap berbayar atau yang memerlukan API key. Deployment dilakukan melalui
+GitHub Pages; tangkapan layar disimpan di `05_WebGIS/screenshot/`.
 
-## Prompt pembuka (salin ke opencode)
-> Baca `AGENTS.md`, `PRD.md`, lalu kerjakan `specs/04-webgis.spec.md`. Hasil analisis dari SPEC-02 sudah ada. Buat skrip ekspor dan web map, jalankan server lokal, dan tampilkan hasil TC-1 sampai TC-9. Fitur opsional hanya jika semua TC wajib lulus. Kodenya harus sederhana dan berkomentar bahasa Indonesia supaya aku bisa menjelaskannya.
+## Kondisi yang memerlukan konfirmasi
+
+- Satu GeoJSON tidak dapat dibuat kurang dari 2 MB tanpa merusak makna data.
+  Pilihan yang dipertimbangkan: penyederhanaan lebih agresif atau pengecilan
+  wilayah studi.
+- Terdapat kebutuhan pustaka yang tidak tersedia dari CDN umum.

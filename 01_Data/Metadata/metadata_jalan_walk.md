@@ -2,7 +2,7 @@
 
 **Judul:** Jaringan jalan kaki
 
-**Deskripsi:** Ruas jalan yang dapat dilalui pejalan kaki, dipakai untuk analisis network service area pada SPEC-02.
+**Deskripsi:** Ruas jalan yang dapat dilalui pejalan kaki dan digunakan untuk analisis *network service area*.
 
 | Bidang | Isi |
 |---|---|
@@ -20,13 +20,13 @@
 |---|---|
 | `u` | ID node awal ruas jalan (OSM) |
 | `v` | ID node akhir ruas jalan (OSM) |
-| `key` | Kunci ruas (jika ada beberapa ruas antara u dan v) |
-| `panjang_m` | Panjang ruas jalan dalam meter (atribut 'length' osmnx) |
-| `highway` | Kelas jalan menurut OSM (footway, residential, dll.) |
-| `name` | Nama objek menurut tag OSM 'name' |
+| `key` | Kunci ruas jika terdapat beberapa ruas antara `u` dan `v` |
+| `panjang_m` | Panjang ruas jalan dalam meter (atribut `length` dari osmnx) |
+| `highway` | Kelas jalan menurut OSM (footway, residential, dan lainnya) |
+| `name` | Nama objek menurut tag OSM `name` |
 
 ## Keterbatasan
 
-Hanya jalan bertag OSM yang dapat dilalui pejalan kaki; gang yang belum dipetakan tidak terhitung.
+Data hanya mencakup jalan yang memiliki tag OSM dan dapat dilalui pejalan kaki. Gang yang belum dipetakan tidak terhitung.
 
-> Atribusi wajib: © OpenStreetMap contributors (ODbL)
+> Atribusi: © OpenStreetMap contributors (ODbL)

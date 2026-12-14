@@ -1,11 +1,11 @@
 # Laporan Kualitas Data — Data OSM Wilayah Studi
 
-Dokumen ini dibuat otomatis oleh `scripts/01_fetch_osm.py`. Seluruh angka di
-bawah berasal dari output skrip, bukan perkiraan manual.
+Laporan ini merangkum kualitas data OpenStreetMap yang digunakan dalam analisis.
+Seluruh angka dihitung dari data hasil unduhan dan pengolahan, bukan perkiraan.
 
 **Sumber data:** OpenStreetMap via Overpass API (pustaka osmnx)
 **Wilayah studi:** Kecamatan Sukolilo, Surabaya, Indonesia, Kecamatan Mulyorejo, Surabaya, Indonesia
-**Atribusi wajib:** © OpenStreetMap contributors (ODbL)
+**Atribusi:** © OpenStreetMap contributors (ODbL)
 
 ## 1. Jumlah fitur mentah vs olahan
 
@@ -48,7 +48,7 @@ kelurahan yang dipilih setelah verifikasi nama.
 | FD04 | 8 |
 | Bus Flash Universitas Airlangga | 2 |
 
-**Statistik tag layanan Surabaya** (tidak dipakai untuk memfilter, hanya dilaporkan):
+**Statistik tag layanan Surabaya** (tidak dipakai sebagai filter, hanya dilaporkan):
 
 - Halte dengan `operator`/`network`/`name` mengandung "Suroboyo": 8
 - ... mengandung "Semanggi": 0
@@ -93,8 +93,8 @@ Jumlah kampus ditemukan: 32
 32. Universitas Widya Kartika (poligon OSM)
 
 Catatan: kampus yang di OSM hanya berupa titik diberi buffer 50 m sebagai
-penanda lokasi. Buffer itu **bukan** luas kampus sebenarnya dan tidak boleh
-dikutip sebagai luas.
+penanda lokasi. Buffer tersebut **bukan** luas kampus sebenarnya dan tidak
+digunakan sebagai luas kampus.
 
 ## 4. Permukiman (landuse=residential)
 
@@ -102,9 +102,13 @@ dikutip sebagai luas.
 - Geometri tidak valid yang diperbaiki dengan `make_valid`: 0
 - Serpihan < 10 m2 dibuang setelah pemotongan: 0
 - Jumlah poligon akhir: 113
-- Total luas permukiman: 17.989 km2
+- Total luas poligon mentah: 17.989 km2
 
-### Cakupan permukiman per kelurahan (TC-7)
+Angka 17.989 km2 merupakan penjumlahan luas seluruh poligon OSM sebelum
+digabungkan. Poligon tersebut dapat saling tumpang tindih, sehingga angka ini
+bukan luas permukiman gabungan yang dipakai dalam analisis.
+
+### Cakupan permukiman per kelurahan
 
 | kelurahan | luas_kelurahan_km2 | luas_permukiman_km2 | persen |
 |---|---|---|---|
@@ -136,9 +140,9 @@ dikutip sebagai luas.
 - Jumlah ruas jalan (edges) hasil unduhan: 25706
 - Jumlah ruas setelah pembersihan: 25706
 - Total panjang jaringan: 1,756.43 km
-- Jaringan ini dipakai untuk network service area pada SPEC-02.
+- Jaringan ini dipakai untuk analisis *network service area*.
 
-## 7. Keterbatasan data OSM (TC-9)
+## 7. Keterbatasan data OSM
 
 Data OpenStreetMap dibuat oleh relawan, sehingga kelengkapannya tidak seragam.
 Untuk wilayah studi ini perlu diperhatikan:
@@ -146,7 +150,7 @@ Untuk wilayah studi ini perlu diperhatikan:
 1. **Halte**: hanya 226 halte yang ditemukan di dalam wilayah studi
    ditambah margin 1000 m. Halte yang belum dipetakan di OSM
    tidak akan terhitung, sehingga luas blindspot bisa tampak lebih besar dari
-   kenyataan. Persentase halte tanpa nama sebesar 0.0% membuat
+   kenyataan. Persentase halte tanpa nama sebesar 0.0% menunjukkan bahwa
    identifikasi layanan berdasarkan nama tidak dapat diandalkan.
 2. **Permukiman**: hanya poligon dengan tag `landuse=residential` yang terhitung.
    Kawasan permukiman yang belum diberi tag (atau bertag `landuse=residential`

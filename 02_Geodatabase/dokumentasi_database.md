@@ -1,4 +1,4 @@
-# Dokumentasi Geodatabase PostGIS (SPEC-03)
+# Dokumentasi Geodatabase PostGIS
 
 Database: PostgreSQL 18 + PostGIS 3.7, database `sig_uas`, schema `sig_uas`.
 Semua geometri disimpan dalam **EPSG:32749** (WGS 84 / UTM zona 49S, satuan
@@ -33,8 +33,8 @@ View tambahan:
 | `v_kelurahan_penduduk` | Hasil **attribute join** `kelurahan ⟕ penduduk_kelurahan`, plus `kepadatan_per_km2` dan `luas_ha`. Hanya dibuat bila tabel penduduk berisi data. |
 
 Semua tabel geometri (`kelurahan`, `halte`, `kampus`, `permukiman`,
-`blindspot_*`) memiliki **indeks GIST** pada kolom `geom` (lihat TC-2) dan
-kolom `kelurahan_id` pada `halte`/`kampus` memiliki indeks B-tree.
+`blindspot_*`) memiliki **indeks GIST** pada kolom `geom`, dan kolom
+`kelurahan_id` pada `halte`/`kampus` memiliki indeks B-tree.
 
 ## 2. ERD (Entity Relationship Diagram)
 
@@ -97,7 +97,7 @@ ke `kelurahan` hanya secara spasial (`ST_Intersects`).
 
 - **Halte → kelurahan**: `UPDATE halte SET kelurahan_id = ... WHERE ST_Within(halte.geom, kelurahan.geom)`.
   Halte yang berada di margin 1000 m (di luar 13 kelurahan) tetap `NULL`;
-  jumlahnya dilaporkan skrip (TC-4).
+  jumlahnya dilaporkan pada bagian verifikasi.
 - **Kampus → kelurahan**: memakai titik tengah kampus,
   `ST_Within(ST_Centroid(kampus.geom), kelurahan.geom)`, supaya kampus yang
   batasnya melewati dua kelurahan tetap masuk satu kelurahan.
@@ -112,7 +112,7 @@ LEFT JOIN penduduk_kelurahan p USING (kelurahan_id);
 
 Dibungkus `DO $$ ... $$`: view `v_kelurahan_penduduk` hanya dibuat bila
 `penduduk_kelurahan` berisi data. Bila CSV BPS belum diisi, join **dilewati**
-dan skrip memberi peringatan — skrip tidak pernah mengarang angka penduduk.
+dan proses memberi peringatan. Angka penduduk tidak diisi secara otomatis.
 
 ## 4. Query spasial (`sql/03_queries.sql`)
 
@@ -139,9 +139,9 @@ FROM sisa ORDER BY luas_blindspot_ha DESC;
 permukiman dengan buffer itu, lalu jumlahkan sisanya per kelurahan.
 
 Hasil total database = **336,38 ha**, sama dengan
-`blindspot_garis_800` hasil `scripts/02_analysis.py` (selisih 0,00 %, TC-5).
-Angka 16 pada `ST_Buffer` = jumlah segmen per seperempat lingkaran, dipilih
-agar identik dengan shapely (default 16 segmen) yang dipakai SPEC-02.
+`blindspot_garis_800` hasil `scripts/02_analysis.py` (selisih 0,00 %).
+Angka 16 pada `ST_Buffer` adalah jumlah segmen per seperempat lingkaran, dipilih
+agar identik dengan shapely (default 16 segmen) yang dipakai dalam analisis.
 
 ### Query B — 5 kampus terjauh dari halte
 
@@ -205,22 +205,23 @@ kepadatan agregat = 4.191 jiwa/km². Rincian sumber dan pemeriksaan angka ada di
 
 ## 5. Cara memulihkan database
 
-Pilihan 1 — jalankan ulang skrip (paling disarankan, idempoten):
+Opsi A — muat ulang data (idempoten):
 
 ```powershell
 .\.venv\Scripts\python.exe scripts/03_load_postgis.py
 ```
 
-Skrip menjalankan `sql/01_schema.sql` (yang diawali `DROP SCHEMA ... CASCADE`)
-lalu memuat ulang semua data. Skema ini khusus proyek, jadi aman dibuat ulang.
+Perintah ini menjalankan `sql/01_schema.sql` (yang diawali
+`DROP SCHEMA ... CASCADE`) lalu memuat ulang semua data. Skema ini khusus
+proyek, sehingga aman dibuat ulang.
 
-Pilihan 2 — pulihkan dari dump:
+Opsi B — pulihkan dari dump:
 
 ```powershell
 psql -U postgres -d sig_uas -f 02_Geodatabase/sig_uas_dump.sql
 ```
 
-Dump dibuat otomatis oleh `pg_dump --schema=sig_uas` bila `pg_dump` tersedia
+Dump dibuat dengan `pg_dump --schema=sig_uas` bila `pg_dump` tersedia
 (pada mesin ini: `C:\laragon\bin\postgresql\pgsql-18\bin\pg_dump.exe`).
 Dump hanya berisi schema `sig_uas`, tanpa `OWNER`/privileges dan tanpa
 kredensial.
@@ -229,8 +230,8 @@ kredensial.
 
 1. **Data penduduk sudah diisi.** Kolom `jumlah_penduduk`, `luas_km2`,
    `tahun`, dan `sumber` berisi 13 baris dari BPS Kota Surabaya (2026).
-   Skrip sengaja berhenti bila nama kelurahan di CSV tidak cocok, daripada
-   menebak.
+   Proses impor dihentikan bila nama kelurahan pada CSV tidak cocok, tanpa
+   menebak pemetaan nama.
 2. **Tipe geometri** memakai `geometry(Geometry, 32749)` (bukan
    `MultiPolygon`) karena beberapa layer berisi campuran Polygon dan
    MultiPolygon. SRID tetap 32749 dan indeks GIST tetap bekerja.

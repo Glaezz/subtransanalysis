@@ -2,7 +2,7 @@
 
 **Judul:** Titik halte angkutan umum
 
-**Deskripsi:** Titik halte bus/angkutan umum hasil unduhan OSM, sudah dideduplikasi dan diberi penanda dalam wilayah studi.
+**Deskripsi:** Titik halte bus/angkutan umum dari OpenStreetMap yang telah dideduplikasi dan ditandai posisinya terhadap wilayah studi.
 
 | Bidang | Isi |
 |---|---|
@@ -19,17 +19,17 @@
 | Kolom | Arti |
 |---|---|
 | `osm_id` | ID fitur OpenStreetMap (node/way/relation) |
-| `name` | Nama objek menurut tag OSM 'name' |
-| `operator` | Operator layanan menurut tag OSM 'operator' |
-| `network` | Nama jaringan layanan menurut tag OSM 'network' |
-| `ref` | Kode/nomor halte menurut tag OSM 'ref' |
-| `route_ref` | Nomor trayek yang melayani halte menurut tag OSM 'route_ref' |
-| `highway` | Kelas jalan menurut OSM (footway, residential, dll.) |
+| `name` | Nama objek menurut tag OSM `name` |
+| `operator` | Operator layanan menurut tag OSM `operator` |
+| `network` | Nama jaringan layanan menurut tag OSM `network` |
+| `ref` | Kode/nomor halte menurut tag OSM `ref` |
+| `route_ref` | Nomor trayek yang melayani halte menurut tag OSM `route_ref` |
+| `highway` | Kelas jalan menurut OSM (footway, residential, dan lainnya) |
 | `public_transport` | Jenis fasilitas transportasi OSM (platform/stop_position) |
-| `dalam_wilayah` | True jika halte berada di dalam batas wilayah studi (bukan margin) |
+| `dalam_wilayah` | Bernilai benar jika halte berada di dalam batas wilayah studi, bukan pada margin |
 
 ## Keterbatasan
 
-Hanya halte yang sudah dipetakan di OSM. Halte tanpa tag layanan tidak dapat dibedakan operatornya. Titik adalah pusat geometri objek asli.
+Data hanya mencakup halte yang sudah dipetakan di OSM. Halte tanpa tag layanan tidak dapat dibedakan menurut operator. Titik menunjukkan pusat geometri objek asli.
 
-> Atribusi wajib: © OpenStreetMap contributors (ODbL)
+> Atribusi: © OpenStreetMap contributors (ODbL)

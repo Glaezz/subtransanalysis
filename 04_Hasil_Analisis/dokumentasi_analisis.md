@@ -1,11 +1,9 @@
-# Dokumentasi Analisis Spasial (SPEC-02)
+# Dokumentasi Analisis Spasial
 
-Dokumen ini **dihasilkan otomatis oleh `scripts/02_analysis.py`**. Angka di sini
-berasal langsung dari perhitungan skrip, bukan perkiraan.
-
-> **Catatan penting:** semua bagian "Interpretasi" bertanda **DRAF**. Skrip tidak
-> menulis kesimpulan final; mahasiswa wajib memeriksa dan menuliskan interpretasi
-> sendiri di laporan.
+Dokumen ini merangkum parameter, hasil, interpretasi, dan keterbatasan tiga
+analisis spasial: buffer, overlay, dan *network service area*. Seluruh angka
+dihitung dari data hasil pengolahan, bukan perkiraan, dan disajikan dalam
+satuan meter atau hektare.
 
 ## Ringkasan input
 
@@ -47,12 +45,12 @@ dari halte, tanpa memperhatikan bentuk jaringan jalan.
 
 Berkas: `Analisis_Buffer/buffer.gpkg` (layer `buffer_400`, `buffer_800`).
 
-**Interpretasi (DRAF — mahasiswa wajib memeriksa):**
+**Interpretasi:**
 Buffer menunjukkan batas **optimistis**: orang dianggap bisa berjalan lurus
 menembus bangunan, pagar, dan sungai. Karena itu hitungan ini dipakai sebagai
 pembanding, bukan hasil utama.
 
-**Bagaimana ini menjawab studi kasus:** memberi gambaran cepat area mana yang
+**Kaitan dengan studi kasus:** hasil ini memberi gambaran cepat area mana yang
 sama sekali tidak memiliki halte dalam radius jalan kaki ideal, sebelum
 memperhitungkan rute jalan yang sebenarnya.
 
@@ -80,15 +78,15 @@ memperhitungkan rute jalan yang sebenarnya.
 
 Berkas: `Analisis_Overlay/overlay.gpkg` (layer `permukiman_terlayani_*`, `blindspot_garis_*`).
 
-**Interpretasi (DRAF — mahasiswa wajib memeriksa):**
+**Interpretasi:**
 Selisih antara ambang 400 m dan 800 m menunjukkan luas permukiman yang
 hanya terjangkau bila orang mau berjalan lebih jauh. Angka ini masih memakai
-jarak garis lurus, jadi blindspot sebenarnya **lebih besar atau sama** dengan
+jarak garis lurus, sehingga blindspot sebenarnya **lebih besar atau sama** dengan
 angka ini.
 
-**Bagaimana ini menjawab studi kasus:** menjawab langsung pertanyaan PRD
-"berapa persen luas permukiman yang berada dalam 400 m / 800 m dari halte",
-dalam versi paling optimistis.
+**Kaitan dengan studi kasus:** hasil ini menjawab langsung pertanyaan penelitian
+tentang persentase luas permukiman yang berada dalam 400 m atau 800 m dari
+halte, dalam versi paling optimistis.
 
 ---
 
@@ -117,11 +115,11 @@ mengikuti jaringan jalan, bukan garis lurus.
 
 Berkas: `Analisis_Lainnya/network.gpkg` (layer `service_area_*`, `blindspot_jalan_*`).
 
-**Interpretasi (DRAF — mahasiswa wajib memeriksa):**
+**Interpretasi:**
 Selisih persentase terlayani antara metode garis lurus dan jalan kaki
 menunjukkan besarnya "optimisme" buffer. Jika selisihnya besar, berarti banyak
 halte yang secara garis lurus dekat tetapi terpisah oleh sungai, rel, atau jalan
-yang tidak punya jalur pejalan kaki.
+yang tidak memiliki jalur pejalan kaki.
 
 **Penting — angka ini batas bawah.** Service area hanya mencakup ruas jalan yang
 terjangkau **ditambah buffer 50 m**. Artinya, bagian tengah blok
@@ -133,9 +131,9 @@ blindspot jalan (73.4% dan
 42.9%) adalah **batas atas**. Angka yang
 sebenarnya berada di antara hasil garis lurus dan hasil jalan kaki ini.
 
-**Bagaimana ini menjawab studi kasus:** ini ukuran yang paling mendekati
-kenyataan first-mile/last-mile, karena mengikuti rute yang benar-benar bisa
-dilewati orang.
+**Kaitan dengan studi kasus:** ini ukuran yang paling mendekati kenyataan
+*first-mile/last-mile*, karena mengikuti rute yang benar-benar dapat dilewati
+orang.
 
 ---
 
@@ -153,10 +151,9 @@ dilewati orang.
 
 Berkas: `Analisis_Lainnya/network.gpkg` (layer `kampus_status`).
 
-**Interpretasi (DRAF — mahasiswa wajib memeriksa):** kampus dengan status
-`blindspot` berarti tidak ada halte dalam jarak jalan kaki 800 m dari titik
-wakilnya. Perlu dicek manual: apakah kampus itu punya gerbang lain yang lebih
-dekat ke halte.
+**Interpretasi:** kampus dengan status `blindspot` berarti tidak ada halte
+dalam jarak jalan kaki 800 m dari titik wakilnya. Perlu diverifikasi apakah
+kampus tersebut memiliki gerbang lain yang lebih dekat ke halte.
 
 ---
 
@@ -184,22 +181,21 @@ Berkas: `Analisis_Lainnya/stat_kelurahan.csv` (13 baris).
 Persentase dihitung terhadap luas permukiman **di kelurahan itu**, bukan luas
 kelurahan.
 
-**Interpretasi (DRAF — mahasiswa wajib memeriksa):** kelurahan dengan persentase
-terlayani jalan kaki terendah adalah prioritas perbaikan akses halte; bandingkan
-dengan jumlah penduduk (join di SPEC-03) sebelum menyimpulkan prioritas.
+**Interpretasi:** kelurahan dengan persentase terlayani jalan kaki terendah
+merupakan prioritas perbaikan akses halte. Prioritas tersebut perlu dibandingkan
+dengan jumlah penduduk (join pada geodatabase) sebelum disimpulkan.
 
 ---
 
-## 6. Batasan yang harus ditulis di laporan
+## 6. Batasan analisis
 
 1. **Cakupan halte tidak dapat difilter per operator.** Hanya 8 dari 226 halte
    yang punya tag yang menyebut Suroboyo Bus/Wira-Wiri, dan tidak ada yang
    menyebut Trans Semanggi. Karena itu analisis mengukur **akses ke halte
    angkutan umum**, bukan khusus satu operator.
 2. **Permukiman OSM tidak lengkap.** Cakupan awal hanya 31,0% luas kelurahan;
-   setelah digitasi manual 22 poligon digitasi, menambah 543.0 ha, total menjadi
-   2,061.92 ha. Sisa area yang belum terpetakan tetap
-   menjadi keterbatasan.
+   digitasi 22 poligon menambah 543.0 ha, sehingga total menjadi 2,061.92 ha.
+   Sisa area yang belum terpetakan tetap menjadi keterbatasan.
 3. **Kawasan terbangun campuran.** Ruko, masjid, sekolah, dan rumah sakit ikut
    dihitung sebagai permukiman. Mal/kompleks komersial yang menempel juga ikut
    (46,2 ha atau 0,9% wilayah studi), sehingga luas blindspot sedikit
@@ -214,7 +210,7 @@ dengan jumlah penduduk (join di SPEC-03) sebelum menyimpulkan prioritas.
 
 ---
 
-## 7. Cara memverifikasi di QGIS
+## 7. Verifikasi di QGIS
 
 1. Buka `01_Data/Processed_Data/analysis.gpkg` (11 layer) atau GeoPackage per
    subfolder.

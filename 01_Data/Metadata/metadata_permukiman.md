@@ -2,7 +2,7 @@
 
 **Judul:** Area permukiman
 
-**Deskripsi:** Poligon landuse=residential yang sudah diperbaiki geometrinya dan dipotong ke batas wilayah studi.
+**Deskripsi:** Poligon `landuse=residential` yang telah diperbaiki geometrinya dan dipotong ke batas wilayah studi.
 
 | Bidang | Isi |
 |---|---|
@@ -19,12 +19,16 @@
 | Kolom | Arti |
 |---|---|
 | `osm_id` | ID fitur OpenStreetMap (node/way/relation) |
-| `name` | Nama objek menurut tag OSM 'name' |
+| `name` | Nama objek menurut tag OSM `name` |
 | `landuse` | Jenis penggunaan lahan OSM (residential) |
 | `luas_m2` | Luas geometri dalam meter persegi (dihitung di EPSG:32749) |
 
+## Layer terkait
+
+Layer `permukiman_digitasi` berisi 22 poligon tambahan yang dibuat melalui digitasi visual di QGIS. Kedua layer digabungkan pada tahap analisis untuk memperoleh cakupan permukiman yang lebih lengkap.
+
 ## Keterbatasan
 
-Hanya area yang sudah diberi tag landuse=residential; permukiman yang belum dipetakan tidak terhitung.
+Layer ini hanya memuat area yang sudah diberi tag `landuse=residential`. Permukiman yang belum dipetakan di OSM tidak terhitung dan dilengkapi melalui layer `permukiman_digitasi`.
 
-> Atribusi wajib: © OpenStreetMap contributors (ODbL)
+> Atribusi: © OpenStreetMap contributors (ODbL)

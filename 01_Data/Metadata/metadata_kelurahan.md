@@ -1,8 +1,8 @@
 # Metadata layer `kelurahan`
 
-**Judul:** Batas kelurahan
+**Judul:** Batas administrasi kelurahan
 
-**Deskripsi:** Batas administrasi tingkat kelurahan di wilayah studi, dengan kunci kelurahan_id untuk join atribut.
+**Deskripsi:** Batas administrasi tingkat kelurahan di wilayah studi dengan kunci `kelurahan_id` untuk join atribut.
 
 | Bidang | Isi |
 |---|---|
@@ -18,13 +18,13 @@
 
 | Kolom | Arti |
 |---|---|
-| `kelurahan_id` | ID kelurahan berurutan buatan skrip (1..n) |
-| `kelurahan` | Nama kelurahan tanpa awalan 'Kelurahan ' |
 | `osm_id` | ID fitur OpenStreetMap (node/way/relation) |
+| `kelurahan_id` | ID berurutan untuk join atribut (1..n) |
+| `kelurahan` | Nama kelurahan menurut OSM |
 | `luas_m2` | Luas geometri dalam meter persegi (dihitung di EPSG:32749) |
 
 ## Keterbatasan
 
-Batas OSM dapat berbeda sedikit dari batas resmi pemerintah/BPS. Luas bersifat perkiraan.
+Batas dan nama kelurahan mengikuti data OSM. Perbedaan ejaan atau batas dengan data administrasi resmi dicatat pada laporan kualitas data.
 
-> Atribusi wajib: © OpenStreetMap contributors (ODbL)
+> Atribusi: © OpenStreetMap contributors (ODbL)

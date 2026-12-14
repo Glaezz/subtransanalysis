@@ -1,4 +1,4 @@
-# DRAF LAPORAN AKHIR — Analisis Blindspot Halte Angkutan Umum terhadap Permukiman dan Kampus di Surabaya Timur
+# LAPORAN AKHIR - Analisis Blindspot Halte Angkutan Umum terhadap Permukiman dan Kampus di Surabaya Timur
 
 > Kode sumber angka `[S1]`-`[S7]` dan `[P1]` dijelaskan pada bagian 4.0.
 > Atribusi data: © OpenStreetMap contributors (ODbL); data penduduk dan luas wilayah: BPS Kota Surabaya (2026).
@@ -40,7 +40,7 @@ Berdasarkan latar belakang tersebut, rumusan masalah penelitian ini adalah sebag
 
 Bagi pemerintah kota dan dinas perhubungan, hasil penelitian ini memberi gambaran awal tentang kawasan yang perlu dipertimbangkan untuk penambahan halte, penyesuaian rute pengumpan (_feeder_), atau perbaikan akses pejalan kaki. Bagi operator angkutan umum, peta _blindspot_ dapat menjadi bahan evaluasi cakupan layanan. Bagi pengelola kampus, status layanan tiap kampus dapat menjadi dasar untuk berkoordinasi dengan operator, misalnya soal penempatan halte atau layanan antar-jemput. Bagi masyarakat, peta web yang dapat diakses terbuka membantu melihat posisi halte terhadap tempat tinggal atau kampus.
 
-Dari sisi keilmuan, penelitian ini menunjukkan alur kerja yang dapat diulang: skrip mengambil data, menganalisis, memuat ke basis data, dan mengekspor ke peta web, sehingga metode yang sama dapat diterapkan di kecamatan lain hanya dengan mengubah konfigurasi wilayah. Manfaat ini dibatasi oleh kelengkapan data OpenStreetMap. Hasilnya sebaiknya dibaca sebagai indikasi awal, bukan sebagai satu-satunya dasar keputusan.
+Dari sisi keilmuan, penelitian ini menunjukkan alur kerja yang dapat diulang: program mengambil data, menganalisis, memuat ke basis data, dan mengekspor ke peta web, sehingga metode yang sama dapat diterapkan di kecamatan lain hanya dengan mengubah konfigurasi wilayah. Manfaat ini dibatasi oleh kelengkapan data OpenStreetMap. Hasilnya sebaiknya dibaca sebagai indikasi awal, bukan sebagai satu-satunya dasar keputusan.
 
 ---
 
@@ -156,7 +156,7 @@ Catatan: data mentah disimpan di `01_Data/Raw_Data/`; data olahan di
    bertag `landuse=residential`. Hasil digitasi dipisahkan ke layer
    `permukiman_digitasi` oleh `scripts/01c_pisahkan_digitasi.py`.
 4. **Data penduduk dan luas wilayah** diambil dari BPS Kota Surabaya (2026) `[P1]` dan diisi ke
-   `01_Data/Raw_Data/penduduk_kelurahan.csv` mengikuti template. Skrip `03_load_postgis.py`
+   `01_Data/Raw_Data/penduduk_kelurahan.csv` mengikuti template. Program `03_load_postgis.py`
    melewati _attribute join_ bila berkas ini belum ada (tidak mengarang angka).
 
 Tanggal unduh OSM: 12 Desember 2026 `[S4]`.
@@ -172,7 +172,7 @@ Tanggal unduh OSM: 12 Desember 2026 `[S4]`.
 | Leaflet 1.9.4 + Turf.js 7.1.0                                                        | peta web interaktif (tanpa build step)         |
 | Git                                                                                  | versi kode dan data                            |
 
-Semua skrip dijalankan dari root repo dengan
+Semua program dijalankan dari root repo dengan
 `.\.venv\Scripts\python.exe scripts/<nama_skrip>.py` dan bersifat idempoten
 (dapat dijalankan ulang dengan hasil sama).
 
@@ -183,7 +183,7 @@ flowchart TD
     A["scripts/config.py<br/>wilayah, ambang 400/800 m, CRS 32749"] --> B["01_fetch_osm.py<br/>unduh & bersihkan OSM"]
     B --> C[("01_Data/Raw_Data/*.geojson")]
     B --> D[("Processed_Data/layers.gpkg")]
-    D --> E["Digitasi manual di QGIS<br/>(pekerjaan mahasiswa)"]
+    D --> E["Digitasi di QGIS"]
     E --> F["01c_pisahkan_digitasi.py<br/>pisahkan permukiman_digitasi"]
     F --> D
     D --> G["02_analysis.py"]
@@ -212,7 +212,7 @@ Gambar 3.2 versi siap cetak tersedia di
 `03_Layout_Peta/fig_3_2_alur.png` dan dibuat otomatis oleh
 `scripts/06_gambar_laporan.py`.
 
-Skrip bantu `01b_kandidat_permukiman.py` tidak wajib dijalankan; fungsinya
+Program bantu `01b_kandidat_permukiman.py` tidak wajib dijalankan; fungsinya
 hanya membuat daftar kandidat area yang belum didigitasi (bukti metode, bukan
 layer analisis).
 
@@ -344,7 +344,7 @@ Tabel 4.3 — Lima kampus dengan jarak garis lurus terjauh ke halte `[S5]`
 
 - PostGIS memuat 8 tabel geometri (SRID 32749) dan 8 indeks GIST `[S5]`.
 - Query A (permukiman > 800 m dari halte) menghasilkan 336,38 ha, sama dengan
-  hasil SPEC-02 (selisih 0,00 %) `[S5]`. Query B menghasilkan tabel 5 kampus
+  hasil analisis (selisih 0,00 %) `[S5]`. Query B menghasilkan tabel 5 kampus
   terjauh di atas `[S5]`. Query C (lima kelurahan berpenduduk terbanyak)
   menghasilkan Keputih (21.658 jiwa; 1.021 jiwa/km²; blindspot 55,3 %),
   Medokan Semampir (19.548; 10.288; 69,9 %), Semolowaru (19.080; 11.093; 38,1 %),
@@ -358,11 +358,11 @@ Tabel 4.3 — Lima kampus dengan jarak garis lurus terjauh ke halte `[S5]`
 
 **1. Buffer cenderung terlalu optimis.** Pada ambang 400 m, 54,2 % permukiman terlayani menurut garis lurus, tetapi hanya 26,6 % menurut jalan kaki, selisih 27,6 poin persentase. Pada ambang 800 m angkanya 83,7 % dan 57,1 %, selisih 26,6 poin `[S1]`. Artinya, sekitar seperempat luas permukiman tampak terlayani di peta _buffer_, tetapi tidak dapat dicapai dalam jarak yang sama jika harus mengikuti jalan. Temuan ini sejalan dengan pendapat Oliver dkk. (2007) bahwa _buffer_ lingkaran kurang tepat bila jaringan jalan membatasi gerak.
 
-**2. Blindspot jalan kaki jauh lebih besar.** _Blindspot_ jalan kaki pada 800 m seluas 884,58 ha (42,9 %), sekitar 2,6 kali _blindspot_ garis lurus 336,38 ha (16,3 %). Pada 400 m perbandingannya 1.513,51 ha (73,4 %) terhadap 943,96 ha (45,8 %), sekitar 1,6 kali `[S1]`. Penghalang yang mungkin menjelaskan selisih ini adalah sungai atau saluran, rel, jalan buntu, dan permukiman yang hanya terhubung lewat gang yang tidak terpetakan di OSM. Sebab pastinya perlu diperiksa di peta, misalnya dengan melihat letak _blindspot_ terhadap sungai dan jalan utama `[PERIKSA]`.
+**2. Blindspot jalan kaki jauh lebih besar.** _Blindspot_ jalan kaki pada 800 m seluas 884,58 ha (42,9 %), sekitar 2,6 kali _blindspot_ garis lurus 336,38 ha (16,3 %). Pada 400 m perbandingannya 1.513,51 ha (73,4 %) terhadap 943,96 ha (45,8 %), sekitar 1,6 kali `[S1]`. Penghalang yang mungkin menjelaskan selisih ini adalah sungai atau saluran, rel, jalan buntu, dan permukiman yang hanya terhubung lewat gang yang tidak terpetakan di OSM. Sebab pastinya perlu diperiksa di peta, misalnya dengan melihat letak _blindspot_ terhadap sungai dan jalan utama.
 
 **3. Perbedaan antarkelurahan besar.** Delapan dari 13 kelurahan terlayani 100 % pada 800 m garis lurus, tetapi persentase jalan kaki 800 m di kelurahan yang sama hanya 65,9-99,1 % `[S2]`. Kelurahan dengan persentase jalan kaki 800 m terendah adalah Kalisari (16,0 %), Medokan Semampir (30,1 %), Kejawen Putih Tambak (43,6 %), dan Keputih (44,7 %) `[S2]`. Kelurahan dengan persentase tertinggi adalah Manyar Sabrangan (99,1 %) dan Gebang Putih (97,5 %) `[S2]`.
 
-**4. Jumlah halte tidak menjamin layanan merata.** Keputih memiliki 23 halte, paling banyak di antara 13 kelurahan, tetapi hanya 44,7 % permukimannya terlayani jalan kaki 800 m. Kalisari memiliki 7 halte, namun hanya 16,0 % `[S2]`. Sebaliknya, Gebang Putih dan Dukuh Sutorejo masing-masing hanya memiliki 2 halte di dalam batas kelurahan, tetapi 97,5 % dan 82,4 % permukimannya terlayani `[S2]`. Penyebab yang mungkin adalah letak halte yang menumpuk di satu ruas jalan, permukiman yang berada jauh dari ruas itu, atau halte di luar batas kelurahan yang tetap menjangkau permukiman di tepi (halte dalam margin 1 km ikut dihitung dalam analisis) `[S4]`. Dugaan ini perlu dicek dengan melihat peta per kelurahan `[PERIKSA]`.
+**4. Jumlah halte tidak menjamin layanan merata.** Keputih memiliki 23 halte, paling banyak di antara 13 kelurahan, tetapi hanya 44,7 % permukimannya terlayani jalan kaki 800 m. Kalisari memiliki 7 halte, namun hanya 16,0 % `[S2]`. Sebaliknya, Gebang Putih dan Dukuh Sutorejo masing-masing hanya memiliki 2 halte di dalam batas kelurahan, tetapi 97,5 % dan 82,4 % permukimannya terlayani `[S2]`. Penyebab yang mungkin adalah letak halte yang menumpuk di satu ruas jalan, permukiman yang berada jauh dari ruas itu, atau halte di luar batas kelurahan yang tetap menjangkau permukiman di tepi (halte dalam margin 1 km ikut dihitung dalam analisis) `[S4]`. Dugaan ini perlu diverifikasi dengan melihat peta per kelurahan.
 
 **5. Kaitan dengan jumlah penduduk.** Jumlah penduduk tercatat di Keputih (21.658 jiwa) dan Medokan Semampir (19.548 jiwa) adalah yang terbanyak dan kedua terbanyak di wilayah studi `[P1]`. Kedua kelurahan ini juga termasuk empat kelurahan dengan persentase terlayani jalan kaki 800 m terendah `[S2]`. Kalisari, dengan 15.728 jiwa, memiliki persentase terlayani terendah. Perbandingan lengkap disajikan pada Tabel 4.4. Perlu diingat bahwa jumlah penduduk adalah data administrasi BPS dan tidak menunjukkan sebaran penduduk di dalam kelurahan, sehingga tabel ini tidak dapat dibaca sebagai jumlah penduduk yang berada di dalam _blindspot_.
 
@@ -472,11 +472,10 @@ Atribusi data: © OpenStreetMap contributors (ODbL); data penduduk dan luas wila
 
 ## LAMPIRAN
 
-Lampiran berisi daftar tabel, gambar, dan berkas yang harus disisipkan
-mahasiswa. Nomor gambar/tabel di bawah adalah usulan; sesuaikan dengan naskah
-final.
+Lampiran memuat daftar tabel, gambar, dan berkas pendukung. Nomor gambar dan
+tabel mengikuti naskah final.
 
-### A. Daftar tabel yang sudah tersedia di draf
+### A. Daftar tabel
 
 | No        | Judul                                    | Sumber angka                                   |
 | --------- | ---------------------------------------- | ---------------------------------------------- |
@@ -502,9 +501,9 @@ final.
 | Gambar 4.7 | Tabel dan Query C PostGIS                        | otomatis `scripts/06_gambar_laporan.py`           | `fig_4_7_postgis.png`         |
 | Gambar 4.8 | Peta layer hasil digitasi dibanding OSM          | layout QGIS otomatis                              | `fig_4_8_digitasi.png`        |
 
-Simpan gambar di `03_Layout_Peta/` (peta QGIS), `05_WebGIS/screenshot/`
-(screenshot web), atau folder lampiran laporan. Jangan menimpa file yang sudah
-ada tanpa alasan.
+Gambar disimpan di `03_Layout_Peta/` untuk peta QGIS, `05_WebGIS/screenshot/`
+untuk tangkapan layar web, atau folder lampiran laporan. File yang sudah ada
+tidak ditimpa tanpa alasan.
 
 ### C. Berkas pendukung yang perlu dilampirkan/disebut
 

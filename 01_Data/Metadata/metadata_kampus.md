@@ -2,7 +2,7 @@
 
 **Judul:** Area kampus
 
-**Deskripsi:** Kampus (university/college) di wilayah studi; poligon asli OSM, atau buffer 50 m bila OSM hanya menyediakan titik.
+**Deskripsi:** Kampus (`university`/`college`) di wilayah studi berupa poligon asli OSM, atau buffer 50 m jika OSM hanya menyediakan titik.
 
 | Bidang | Isi |
 |---|---|
@@ -19,7 +19,7 @@
 | Kolom | Arti |
 |---|---|
 | `osm_id` | ID fitur OpenStreetMap (node/way/relation) |
-| `nama` | Nama kampus (tag 'name'); 'tanpa nama' bila OSM tidak mengisinya |
+| `nama` | Nama kampus dari tag `name`; bernilai `tanpa nama` jika OSM tidak mengisinya |
 | `amenity` | Jenis fasilitas OSM (university/college) |
 | `geometri_asal` | Asal geometri: poligon OSM atau titik OSM yang dibuffer 50 m |
 | `centroid_x` | Koordinat X titik pusat poligon (EPSG:32749, meter) |
@@ -27,6 +27,6 @@
 
 ## Keterbatasan
 
-Sebagian kampus hanya dipetakan sebagai titik; buffer 50 m hanya penanda lokasi, bukan luas sebenarnya.
+Sebagian kampus hanya dipetakan sebagai titik. Buffer 50 m merupakan penanda lokasi, bukan luas kampus sebenarnya.
 
-> Atribusi wajib: © OpenStreetMap contributors (ODbL)
+> Atribusi: © OpenStreetMap contributors (ODbL)
