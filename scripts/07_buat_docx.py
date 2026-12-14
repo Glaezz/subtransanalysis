@@ -517,7 +517,7 @@ def set_paragraph_spacing(
     paragraph,
     before: float = 0,
     after: float = 0,
-    line: float = 1.55,
+    line: float = 1.5,
 ) -> None:
     pf = paragraph.paragraph_format
     pf.space_before = Pt(before)
@@ -1347,7 +1347,7 @@ def setup_styles(doc: Document) -> None:
     normal.paragraph_format.first_line_indent = Cm(1.25)
     normal.paragraph_format.space_before = Pt(0)
     normal.paragraph_format.space_after = Pt(6)
-    normal.paragraph_format.line_spacing = 1.55
+    normal.paragraph_format.line_spacing = 1.5
 
     h1 = styles["Heading 1"]
     set_style_size(h1, 14)
