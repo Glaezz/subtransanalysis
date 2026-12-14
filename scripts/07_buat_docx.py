@@ -1015,7 +1015,7 @@ def add_cover(doc: Document) -> None:
     line(f"NIM {NIM}", 12, False, 0, 18)
     line("PROGRAM STUDI [NAMA PROGRAM STUDI]", 12, True, 0, 0)
     line("JURUSAN [NAMA JURUSAN]", 12, True, 0, 0)
-    line("POLITEKNIK ELEKTRONIKA NEGERI SURABAYA", 12, True, 0, 18)
+    line("[NAMA INSTITUSI]", 12, True, 0, 18)
     line("SURABAYA", 12, True, 0, 0)
     line("2026", 12, True, 0, 0)
     mark_content()
