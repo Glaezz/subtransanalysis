@@ -209,7 +209,7 @@ flowchart TD
 ```
 
 Gambar 3.2 versi siap cetak tersedia di
-`03_Layout_Peta/fig_3_2_alur.png` dan dibuat otomatis oleh
+`03_Layout_Peta/Layout_Hasil_Analisis/fig_3_2_alur.png` dan dibuat otomatis oleh
 `scripts/06_gambar_laporan.py`.
 
 Program bantu `01b_kandidat_permukiman.py` tidak wajib dijalankan; fungsinya
