@@ -65,7 +65,7 @@ Untuk membuat ulang `data/*.geojson` setelah analisis berubah:
 
 ## Deployment ke GitHub Pages
 
-1. Pastikan repositori tersedia di GitHub dan branch utama bernama `main`.
+1. Pastikan repositori tersedia di GitHub dan branch utama bernama `master`.
 2. Buka **Settings → Pages**.
 3. Pada **Build and deployment → Source**, pilih **GitHub Actions**.
 4. Buat file `.github/workflows/pages.yml` dengan isi berikut.
@@ -75,13 +75,17 @@ Untuk membuat ulang `data/*.geojson` setelah analisis berubah:
 
    on:
      push:
-       branches: [main]
+       branches: [master]
      workflow_dispatch:
 
    permissions:
      contents: read
      pages: write
      id-token: write
+
+   concurrency:
+     group: pages
+     cancel-in-progress: true
 
    jobs:
      deploy:
@@ -92,6 +96,8 @@ Untuk membuat ulang `data/*.geojson` setelah analisis berubah:
        steps:
          - uses: actions/checkout@v4
          - uses: actions/configure-pages@v5
+           with:
+             enablement: true
          - uses: actions/upload-pages-artifact@v3
            with:
              path: 05_WebGIS/source_code
@@ -107,7 +113,7 @@ Untuk membuat ulang `data/*.geojson` setelah analisis berubah:
    ```powershell
    git add .github/workflows/pages.yml
    git commit -m "ci: deploy web map ke GitHub Pages"
-   git push
+   git push origin master
    ```
 
 6. Tunggu 1–3 menit. Pada tab **Actions**, status deployment akan terlihat.
@@ -117,7 +123,7 @@ Untuk membuat ulang `data/*.geojson` setelah analisis berubah:
 7. Buka alamat tersebut di desktop dan ponsel. Screenshot desktop dan seluler
    disimpan di folder `05_WebGIS/screenshot/`.
 
-Catatan: apabila repositori menggunakan branch `master`, ganti nilai `main`
+Catatan: apabila repositori menggunakan branch `main`, ganti nilai `master`
 pada bagian `on.push.branches` dan sesuaikan instruksi push.
 
 ## Fitur
