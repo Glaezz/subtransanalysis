@@ -1,8 +1,8 @@
 """
 06_gambar_laporan.py
 Membuat dua gambar pelengkap laporan:
-1. 03_Layout_Peta/fig_3_2_alur.png  -> diagram alur kerja
-2. 03_Layout_Peta/fig_4_7_postgis.png -> bukti tabel/query PostGIS
+1. 03_Layout_Peta/Layout_Hasil_Analisis/fig_3_2_alur.png  -> diagram alur kerja
+2. 03_Layout_Peta/Layout_Hasil_Analisis/fig_4_7_postgis.png -> bukti tabel/query PostGIS
 
 Kenapa memakai matplotlib?
 - QGIS Python sudah menyertakan matplotlib, jadi tidak perlu memasang paket
@@ -33,7 +33,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import config  # noqa: E402
 
 
-OUT_DIR = config.LAYOUT
+OUT_DIR = config.LAYOUT / "Layout_Hasil_Analisis"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -123,99 +123,129 @@ def panah(ax, x1, y1, x2, y2, rad=0.0):
 
 
 def gambar_alur():
-    fig, ax = plt.subplots(figsize=(9, 13.5))
+    # Ukuran 7,5 x 10 inci sengaja dipilih agar teks tetap terbaca saat gambar
+    # diperkecil menjadi satu halaman portrait A4 di laporan Word.
+    fig, ax = plt.subplots(figsize=(7.5, 10))
     ax.set_xlim(0, 10)
-    ax.set_ylim(-2.3, 15)
+    ax.set_ylim(0, 14)
     ax.axis("off")
 
     ax.text(
-        5, 14.55, "Alur Kerja Penelitian",
-        ha="center", va="center", fontsize=18, fontweight="bold", color="#111827",
+        5, 13.45, "Alur Kerja Penelitian",
+        ha="center", va="center", fontsize=17, fontweight="bold", color="#111827",
     )
     ax.text(
-        5, 14.05, "Dari data OpenStreetMap hingga PostGIS dan peta web",
+        5, 12.95, "Dari data OpenStreetMap hingga PostGIS dan peta web",
         ha="center", va="center", fontsize=10, color="#4b5563",
     )
 
-    # Baris 1-4: data dasar
-    kotak(ax, 3.5, 13.0, 2.9, 0.65, "scripts/config.py\nwilayah, ambang 400/800 m, CRS 32749")
-    kotak(ax, 3.5, 11.8, 2.9, 0.65, "01_fetch_osm.py\nunduh & bersihkan OSM")
-    kotak(ax, 1.2, 10.6, 2.2, 0.75, "Raw_Data/*.geojson", "data")
-    kotak(ax, 4.5, 10.6, 2.6, 0.75, "Processed_Data/layers.gpkg", "data")
-    kotak(ax, 4.5, 9.3, 2.6, 0.75, "Digitasi manual QGIS\n(pekerjaan mahasiswa)", "manual")
-    kotak(ax, 4.5, 8.1, 2.6, 0.75, "01c_pisahkan_digitasi.py\npisahkan permukiman_digitasi")
-    kotak(ax, 3.5, 6.8, 2.9, 0.65, "02_analysis.py")
-
-    # Baris 5: tiga operasi geoprocessing
-    kotak(ax, 0.9, 5.4, 2.2, 0.85, "Buffer 400/800 m\njarak garis lurus", "output")
-    kotak(ax, 3.4, 5.4, 2.2, 0.85, "Overlay intersection/\ndifference\nterlayani vs blindspot", "output")
-    kotak(ax, 5.9, 5.4, 2.2, 0.85, "Network service area\nmulti_source_dijkstra\n+ buffer 50 m", "output")
+    # Alur utama: data mentah -> digitasi -> analisis spasial -> keluaran
     kotak(
-        ax, 2.8, 4.0, 3.8, 0.9,
-        "analysis.gpkg\n(buffer.gpkg, overlay.gpkg, network.gpkg)\n+ stat_ringkasan.csv, stat_kelurahan.csv",
-        "data", 7.5,
+        ax, 2.5, 11.75, 5.0, 0.78,
+        "scripts/config.py + 01_fetch_osm.py\nkonfigurasi wilayah, unduh & bersihkan OSM",
+        "skrip", 9.5,
+    )
+    kotak(
+        ax, 2.5, 10.55, 5.0, 0.70,
+        "01_Data/Raw_Data/*.geojson\nProcessed_Data/layers.gpkg",
+        "data", 9.5,
+    )
+    kotak(
+        ax, 2.5, 9.35, 5.0, 0.78,
+        "Digitasi manual QGIS + 01c_pisahkan_digitasi.py\npermukiman_digitasi",
+        "manual", 9.5,
+    )
+    kotak(
+        ax, 2.5, 8.15, 5.0, 0.70,
+        "02_analysis.py\nbuffer, overlay, network service area",
+        "skrip", 9.5,
+    )
+    kotak(
+        ax, 0.8, 6.65, 8.4, 0.95,
+        "Analisis spasial pada EPSG:32749\n"
+        "• Buffer 400/800 m   • Overlay intersection/difference\n"
+        "• Network service area: multi_source_dijkstra + buffer 50 m",
+        "output", 9.2,
+    )
+    kotak(
+        ax, 1.2, 5.30, 7.6, 0.92,
+        "analysis.gpkg + stat_ringkasan.csv + stat_kelurahan.csv\n"
+        "(buffer.gpkg, overlay.gpkg, network.gpkg)",
+        "data", 9.2,
     )
 
-    # Baris 6: dua cabang publikasi
-    ax.text(2.3, 3.85, "Basis data", ha="center", va="center", fontsize=9, fontweight="bold", color="#1f2937")
-    ax.text(7.2, 3.85, "Web GIS", ha="center", va="center", fontsize=9, fontweight="bold", color="#1f2937")
+    # Dua cabang publikasi: PostGIS dan peta web
+    ax.text(2.8, 4.85, "Basis data", ha="center", va="center",
+            fontsize=10, fontweight="bold", color="#1f2937")
+    ax.text(7.2, 4.85, "Web GIS", ha="center", va="center",
+            fontsize=10, fontweight="bold", color="#1f2937")
 
-    kotak(ax, 1.0, 2.6, 2.6, 0.75, "03_load_postgis.py\nsql/01_schema, 02_joins, 03_queries")
-    kotak(ax, 1.0, 1.3, 2.6, 0.8, "PostGIS schema sig_uas\n10 tabel + view + query", "data")
-    kotak(ax, 1.0, 0.0, 2.6, 0.7, "02_Geodatabase/sig_uas_dump.sql", "data")
+    kotak(
+        ax, 0.7, 3.55, 4.2, 0.85,
+        "03_load_postgis.py\nsql/01_schema, 02_joins, 03_queries",
+        "skrip", 9.0,
+    )
+    kotak(
+        ax, 0.7, 2.30, 4.2, 0.85,
+        "PostGIS schema sig_uas\n8 tabel geometri + view + query",
+        "data", 9.0,
+    )
+    kotak(
+        ax, 0.7, 1.15, 4.2, 0.72,
+        "02_Geodatabase/sig_uas_dump.sql",
+        "data", 9.0,
+    )
 
-    kotak(ax, 5.9, 2.6, 2.6, 0.75, "04_export_web.py")
-    kotak(ax, 5.9, 1.3, 2.6, 0.8, "05_WebGIS/source_code/data\n8 GeoJSON + ringkasan.json", "data")
-    kotak(ax, 5.9, 0.0, 2.6, 0.8, "index.html + app.js + style.css\nLeaflet + Turf.js", "web")
-    kotak(ax, 5.9, -1.3, 2.6, 0.7, "GitHub Pages\npeta web online", "web")
+    kotak(
+        ax, 5.1, 3.55, 4.2, 0.85,
+        "04_export_web.py\n8 GeoJSON + ringkasan.json",
+        "skrip", 9.0,
+    )
+    kotak(
+        ax, 5.1, 2.30, 4.2, 0.85,
+        "05_WebGIS/source_code\nLeaflet 1.9 + Turf.js",
+        "web", 9.0,
+    )
+    kotak(
+        ax, 5.1, 1.15, 4.2, 0.72,
+        "GitHub Pages\npeta web online",
+        "web", 9.0,
+    )
 
     # Panah alur utama
-    panah(ax, 4.95, 13.0, 4.95, 12.45)
-    panah(ax, 4.2, 11.8, 2.3, 11.35)
-    panah(ax, 5.6, 11.8, 5.8, 11.35)
-    panah(ax, 5.8, 10.6, 5.8, 10.05)
-    panah(ax, 5.8, 9.3, 5.8, 8.85)
-    # F -> D: kembali ke layers.gpkg, melengkung di kiri agar tidak menabrak E
-    panah(ax, 4.5, 8.45, 4.5, 11.0, rad=0.45)
-    # D -> G: melengkung di kanan agar tidak menabrak E/F
-    panah(ax, 7.1, 10.95, 6.4, 7.15, rad=-0.45)
+    panah(ax, 5.0, 11.75, 5.0, 11.25)
+    panah(ax, 5.0, 10.55, 5.0, 10.13)
+    panah(ax, 5.0, 9.35, 5.0, 8.85)
+    panah(ax, 5.0, 8.15, 5.0, 7.60)
+    panah(ax, 5.0, 6.65, 5.0, 6.22)
 
-    panah(ax, 4.5, 6.8, 2.0, 6.25)
-    panah(ax, 4.95, 6.8, 4.5, 6.25)
-    panah(ax, 5.4, 6.8, 7.0, 6.25)
-
-    panah(ax, 2.0, 5.4, 3.5, 4.9)
-    panah(ax, 4.5, 5.4, 4.7, 4.9)
-    panah(ax, 7.0, 5.4, 5.9, 4.9)
-
-    # Cabang PostGIS dan WebGIS
-    panah(ax, 3.6, 4.0, 2.3, 3.35)
-    panah(ax, 5.8, 4.0, 7.2, 3.35)
-    panah(ax, 2.3, 2.6, 2.3, 2.1)
-    panah(ax, 2.3, 1.3, 2.3, 0.7)
-    panah(ax, 7.2, 2.6, 7.2, 2.1)
-    panah(ax, 7.2, 1.3, 7.2, 0.8)
-    panah(ax, 7.2, 0.0, 7.2, -0.6)
+    # Cabang ke PostGIS dan web
+    panah(ax, 3.4, 5.30, 2.8, 4.40)
+    panah(ax, 6.6, 5.30, 7.2, 4.40)
+    panah(ax, 2.8, 3.55, 2.8, 3.15)
+    panah(ax, 2.8, 2.30, 2.8, 1.87)
+    panah(ax, 7.2, 3.55, 7.2, 3.15)
+    panah(ax, 7.2, 2.30, 7.2, 1.87)
 
     # Legenda warna
     legenda = [
-        (0.4, "Skrip", "skrip"),
-        (1.7, "Data", "data"),
-        (3.0, "Manual", "manual"),
-        (4.3, "Output analisis", "output"),
-        (5.9, "Web", "web"),
+        (0.8, "Skrip", "skrip"),
+        (2.2, "Data", "data"),
+        (3.5, "Manual", "manual"),
+        (4.9, "Output analisis", "output"),
+        (6.8, "Web", "web"),
     ]
     for x, teks, jenis in legenda:
         isi, garis = WARNA[jenis]
         ax.add_patch(
-            Rectangle((x, -1.9), 0.18, 0.18, facecolor=isi, edgecolor=garis, linewidth=1)
+            Rectangle((x, 0.55), 0.20, 0.20, facecolor=isi, edgecolor=garis, linewidth=1)
         )
-        ax.text(x + 0.24, -1.81, teks, fontsize=7.5, va="center", color="#374151")
+        ax.text(x + 0.27, 0.65, teks, fontsize=8.5, va="center", color="#374151")
 
     ax.text(
-        9.8, -2.15,
+        9.2, 0.18,
         "Sumber: skrip repo dan dokumen perencanaan (2026).",
-        ha="right", va="bottom", fontsize=7.5, color="#6b7280",
+        ha="right", va="bottom", fontsize=8, color="#6b7280",
     )
 
     fig.subplots_adjust(left=0.02, right=0.98, top=0.98, bottom=0.02)
